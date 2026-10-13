@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,13 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  themeColor: siteInfo.pwa.themeColor,
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteInfo.url),
@@ -68,8 +75,17 @@ export const metadata: Metadata = {
     creator: siteInfo.twitter,
   },
 
+  manifest: "/manifest.webmanifest",
+
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: siteInfo.name,
+  },
+
   icons: {
     icon: siteInfo.icon,
+    apple: "/icons/apple-touch-icon.png",
   },
 
   verification: siteInfo.verification,

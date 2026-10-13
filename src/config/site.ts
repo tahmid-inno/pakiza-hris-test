@@ -1,6 +1,26 @@
+export interface SitePwaIcon {
+  src: string;
+  sizes: string;
+  type?: string;
+  purpose?: "any" | "maskable" | "monochrome";
+}
+
+export interface SitePwaConfig {
+  shortName: string;
+  startUrl: string;
+  display: "standalone" | "fullscreen" | "minimal-ui" | "browser";
+  backgroundColor: string;
+  themeColor: string;
+  orientation?: "portrait-primary" | "portrait" | "landscape-primary" | "landscape" | "any" | "natural";
+  scope: string;
+  categories?: string[];
+  icons: SitePwaIcon[];
+}
+
 export interface SiteInfo {
   // Core
   name: string;
+  shortName?: string;
   title: string;
   description: string;
   url: string;
@@ -52,11 +72,15 @@ export interface SiteInfo {
 
   // Social profiles / structured data
   socialLinks?: string[];
+
+  // Progressive Web App (PWA)
+  pwa: SitePwaConfig;
 }
 
 export const siteInfo: SiteInfo = {
   // Core
   name: "Next.js",
+  shortName: "NextPWA",
   title: "Next.js – The React Framework for the Web",
   description:
     "Next.js is a React framework for building fast, scalable, and modern web applications.",
@@ -113,4 +137,42 @@ export const siteInfo: SiteInfo = {
     "https://twitter.com/vercel",
     "https://github.com/vercel/next.js",
   ],
+
+  // Progressive Web App (PWA) configuration
+  pwa: {
+    shortName: "NextPWA",
+    startUrl: "/",
+    display: "standalone",
+    backgroundColor: "#09090b",
+    themeColor: "#09090b",
+    orientation: "portrait-primary",
+    scope: "/",
+    categories: ["productivity", "developer-tools"],
+    icons: [
+      {
+        src: "/icons/icon-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-maskable-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/icons/icon-maskable-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+    ],
+  },
 };
