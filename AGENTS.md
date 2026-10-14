@@ -191,8 +191,14 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
 - All color variables use the **OKLCH** color format for superior gamut and perceived brightness consistency.
 - Dark mode is configured via `@custom-variant dark (&:is(.dark *));` with complete color overrides for cards, popovers, sidebars, and borders.
 
-### 4.2 UI Component Architecture (@base-ui/react)
+### 4.2 UI Component Architecture (shadcn / @base-ui/react)
 
+- **Strict shadcn Usage (No Native Form/Control Elements):** Always use shadcn components (`@/components/ui/*`). Never use raw native HTML controls (e.g. `<button>`, `<input>`, `<select>`, `<dialog>`) when building UI.
+- **Install Exclusively via CLI:** Always add missing UI components using the official CLI command:
+  ```bash
+  bunx --bun shadcn@latest add <component-name>
+  ```
+  Do NOT handcraft, write from scratch, or copy-paste primitive components from third-party sites. The CLI ensures proper configuration with `components.json` (`base-vega` style, `@base-ui/react` primitives, Tailwind v4 variables).
 - Components in `src/components/ui/` use **`@base-ui/react`** primitives (e.g. `ButtonPrimitive`, `InputPrimitive`) rather than older Radix UI packages.
 - Component styling is decoupled using `class-variance-authority` (`cva`) and merged via `cn()` (`clsx` + `tailwind-merge`).
 - UI components accept semantic variants (e.g., `variant: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link"`) and size tokens (`"xs" | "sm" | "default" | "lg" | "icon"`).
@@ -249,6 +255,7 @@ VAPID_SUBJECT=mailto:support@example.com
 - **Build Production Bundle:** `bun run build`
 - **Start Production Server:** `bun run start`
 - **Lint Codebase:** `bun run lint`
+- **Add shadcn UI Component:** `bunx --bun shadcn@latest add <component-name>`
 
 ---
 
@@ -269,4 +276,11 @@ VAPID_SUBJECT=mailto:support@example.com
    - **File Naming:** Name component files in `kebab-case.tsx` (e.g., `banner-section.tsx`, `banner-actions.tsx`, `faq-card.tsx`, `review-card.tsx`).
    - **Root Orchestrator:** Compose these sections together inside `src/features/<feature-name>/components/index.tsx`.
    - **Client Boundaries:** Isolate `"use client"` to the smallest possible subcomponents (e.g., `[section]-client.tsx`) to keep outer sections as Server Components.
+7. **Always Use shadcn UI Components (No Native HTML Controls & CLI Installation Only):**
+   - **Never use native HTML control elements** (e.g., raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`). Always use shadcn components from `@/components/ui/` (e.g., `<Button>`, `<Input>`, `<Select>`, `<Textarea>`, `<Dialog>`).
+   - **Always install new components via the CLI command:** Whenever a UI primitive is needed that does not yet exist in `src/components/ui/`, **always** run:
+     ```bash
+     bunx --bun shadcn@latest add <component-name>
+     ```
+   - **Never install or create UI components any other way:** Do NOT manually copy-paste from third-party sites or create custom primitives by hand. Always let the shadcn CLI install the configured `@base-ui/react` primitives.
 
