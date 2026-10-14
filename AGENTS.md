@@ -88,7 +88,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── validations/        # Global validation schemas
 │   │   ├── base-url.ts         # Environment-based API base URL resolver
 │   │   ├── base-socket-url.ts  # Environment-based WebSocket base URL resolver
-│   │   ├── pwa-utils.ts        # PWA VAPID key conversion utilities (urlBase64ToUint8Array)
+│   │   ├── pwa-utils.ts        # PWA & Web Push utilities (subscribeToPush, unsubscribeFromPush, getCurrentPushSubscription, urlBase64ToUint8Array)
 │   │   └── utils.ts            # Tailwind class merger (cn = clsx + tailwind-merge)
 │   ├── services/               # Shared cross-cutting API services
 │   │   └── common.service.ts   # Shared RTK Query mutations & queries
@@ -117,6 +117,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 - **No `pages/` Directory Inside Features:**
   - Route files (`src/app/**/page.tsx`) remain lean and import the feature's root component directly from `@/features/<feature-name>/components` (e.g., `import Home from "@/features/home/components";`).
 - **Do not bloat `src/components/`:** Only truly generic, domain-agnostic UI elements belong in `src/components/ui/` or `src/components/shared/`.
+- **Component Granularity (Small Pieces):** Avoid large, bloated files. Always decompose complex views into small, focused subcomponents (e.g., headers, cards, form sections, preview items, status badges) and compose them inside the feature's root `index.tsx`.
 
 ### 3.2 Dual Data-Fetching Strategy
 
@@ -166,6 +167,7 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
 - **Testing & Management Console (`/test-notification`):**
   - Dedicated dashboard (`src/features/notifications/components/NotificationManager.tsx`) to inspect subscription status, browser permissions, quick preset templates, live payload dispatching, and recent delivery history.
 - **Service Worker:** Located at `/sw.js` with lifecycle pre-caching, auto-claim, push notification event handling, and notification click navigation.
+- **Modular Push Utilities (`@/lib/pwa-utils.ts`):** Reusable functions (`subscribeToPush()`, `unsubscribeFromPush()`, `getCurrentPushSubscription()`, `isPushSupported()`) allowing any component across the application to subscribe/unsubscribe without code duplication.
 - **VAPID Security:** Keys configured via environment variables. Conversion to `Uint8Array` handled in `@/lib/pwa-utils.ts`.
 
 ---
@@ -251,3 +253,8 @@ VAPID_SUBJECT=mailto:support@example.com
 5. **Always Keep `AGENTS.md` Updated (Living Documentation):**
    - Whenever introducing a new architectural pattern, global service, store slice, or new shared/common component (in `src/components/shared/`, `src/components/ui/`, `src/lib/`, etc.), **immediately document it in this file**.
    - Keep the directory structure tree, coding conventions, and environment variables in sync with any modifications made to the project.
+6. **Decompose into Small, Focused Components (No Large Monoliths):**
+   - Always break UI down into small, single-responsibility pieces. Never write large, monolithic components.
+   - Extract sections (e.g., cards, headers, form controls, list items, status badges, modals) into dedicated subcomponent files inside the feature's `components/` directory.
+   - Compose these small pieces together inside `index.tsx` or parent layout components. This ensures clean readability, reusability, easy testing, and optimal React rendering performance.
+

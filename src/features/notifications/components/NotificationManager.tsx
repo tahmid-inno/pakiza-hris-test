@@ -6,12 +6,12 @@ import {
   useSyncExternalStore,
   useTransition,
 } from "react";
+import { sendNotification } from "@/app/actions";
 import {
-  subscribeUser,
-  unsubscribeUser,
-  sendNotification,
-} from "@/app/actions";
-import { urlBase64ToUint8Array } from "@/lib/pwa-utils";
+  subscribeToPush,
+  unsubscribeFromPush,
+  getCurrentPushSubscription,
+} from "@/lib/pwa-utils";
 import { siteInfo } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -131,7 +131,7 @@ export function NotificationManager() {
 
     async function checkSubscription() {
       try {
-        const registration = await navigator.serviceWorker.register("/sw.js", {
+        await navigator.serviceWorker.register("/sw.js", {
           scope: "/",
           updateViaCache: "none",
         });
@@ -140,7 +140,7 @@ export function NotificationManager() {
           setSwRegistered(true);
         }
 
-        const sub = await registration.pushManager.getSubscription();
+        const sub = await getCurrentPushSubscription();
         if (mounted) {
           setSubscription(sub);
         }
@@ -165,39 +165,10 @@ export function NotificationManager() {
     setStatusMessage(null);
 
     try {
-      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!vapidKey) {
-        throw new Error(
-          "NEXT_PUBLIC_VAPID_PUBLIC_KEY is missing from environment variables.",
-        );
-      }
-
-      // Request browser permission
-      const permission = await Notification.requestPermission();
-      setPermissionOverride(permission);
-
-      if (permission !== "granted") {
-        throw new Error(
-          permission === "denied"
-            ? "Notification permission was blocked in browser settings. Please unblock it to subscribe."
-            : "Notification permission was dismissed.",
-        );
-      }
-
-      const registration = await navigator.serviceWorker.ready;
-      const keyBuffer = urlBase64ToUint8Array(vapidKey);
-      const sub = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: keyBuffer as unknown as BufferSource,
-      });
-
-      setSubscription(sub);
-
-      // Serialize and send to server
-      const serializedSub = JSON.parse(JSON.stringify(sub));
-      const res = await subscribeUser(serializedSub);
-
-      if (res.success) {
+      const res = await subscribeToPush();
+      if (res.success && res.subscription) {
+        setSubscription(res.subscription);
+        setPermissionOverride("granted");
         setStatusMessage({
           type: "success",
           text: "Device subscribed successfully! You can now send test push notifications.",
@@ -211,15 +182,6 @@ export function NotificationManager() {
           text: res.error || "Failed to register subscription on the server.",
         });
       }
-    } catch (err: unknown) {
-      console.error("[PWA] Subscribe error:", err);
-      setStatusMessage({
-        type: "error",
-        text:
-          err instanceof Error
-            ? err.message
-            : "Notification permission denied or unavailable.",
-      });
     } finally {
       setLoading(false);
     }
@@ -231,24 +193,22 @@ export function NotificationManager() {
     setStatusMessage(null);
 
     try {
-      if (subscription) {
-        await subscription.unsubscribe();
+      const res = await unsubscribeFromPush(subscription);
+      if (res.success) {
+        setSubscription(null);
+        setStatusMessage({
+          type: "info",
+          text: "Device unsubscribed. Push notifications are currently disabled for this device.",
+        });
+        if (typeof window !== "undefined") {
+          localStorage.setItem("pwa_notification_prompt_choice", "dismissed");
+        }
+      } else {
+        setStatusMessage({
+          type: "error",
+          text: res.error || "Failed to unsubscribe. Please try again.",
+        });
       }
-      setSubscription(null);
-      await unsubscribeUser();
-      setStatusMessage({
-        type: "info",
-        text: "Device unsubscribed. Push notifications are currently disabled for this device.",
-      });
-      if (typeof window !== "undefined") {
-        localStorage.setItem("pwa_notification_prompt_choice", "dismissed");
-      }
-    } catch (err: unknown) {
-      console.error("[PWA] Unsubscribe error:", err);
-      setStatusMessage({
-        type: "error",
-        text: "Failed to unsubscribe. Please try again.",
-      });
     } finally {
       setLoading(false);
     }

@@ -1,123 +1,131 @@
 "use client";
 
 import { useState, useEffect, useSyncExternalStore } from "react";
-import { subscribeUser, unsubscribeUser, sendNotification } from "@/app/actions";
-import { urlBase64ToUint8Array } from "@/lib/pwa-utils";
+import { sendNotification } from "@/app/actions";
+import {
+  subscribeToPush,
+  unsubscribeFromPush,
+  getCurrentPushSubscription,
+  isPushSupported as checkIsPushSupported,
+} from "@/lib/pwa-utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { BellRing, BellOff, Send, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
-
-function getIsPushSupportedSnapshot(): boolean {
-  if (typeof window === "undefined") return false;
-  return "serviceWorker" in navigator && "PushManager" in window;
-}
+import {
+  BellRing,
+  BellOff,
+  Send,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 
 export function PushNotificationManager() {
   const isSupported = useSyncExternalStore(
     () => () => {},
-    getIsPushSupportedSnapshot,
-    () => false
+    checkIsPushSupported,
+    () => false,
   );
 
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!isSupported) return;
 
     let mounted = true;
 
-    async function initServiceWorker() {
-      try {
-        const registration = await navigator.serviceWorker.register("/sw.js", {
-          scope: "/",
-          updateViaCache: "none",
-        });
-        const sub = await registration.pushManager.getSubscription();
-        if (mounted) {
-          setSubscription(sub);
-        }
-      } catch (err) {
-        console.error("[PWA] Service worker registration error:", err);
+    async function initSubscription() {
+      const sub = await getCurrentPushSubscription();
+      if (mounted) {
+        setSubscription(sub);
       }
     }
 
-    void initServiceWorker();
+    void initSubscription();
 
     return () => {
       mounted = false;
     };
   }, [isSupported]);
 
-  async function subscribeToPush() {
+  // Use the modular subscribeToPush utility
+  async function handleSubscribe() {
     setLoading(true);
     setStatusMessage(null);
     try {
-      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!vapidKey) {
-        throw new Error("Missing NEXT_PUBLIC_VAPID_PUBLIC_KEY in environment variables.");
-      }
-
-      const registration = await navigator.serviceWorker.ready;
-      const keyBuffer = urlBase64ToUint8Array(vapidKey);
-      const sub = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: keyBuffer as unknown as BufferSource,
-      });
-
-      setSubscription(sub);
-      const serializedSub = JSON.parse(JSON.stringify(sub));
-      const res = await subscribeUser(serializedSub);
-
-      if (res.success) {
-        setStatusMessage({ type: "success", text: "Successfully subscribed to push notifications!" });
+      const res = await subscribeToPush();
+      if (res.success && res.subscription) {
+        setSubscription(res.subscription);
+        setStatusMessage({
+          type: "success",
+          text: "Successfully subscribed to push notifications!",
+        });
       } else {
-        setStatusMessage({ type: "error", text: res.error || "Failed to register subscription on server." });
+        setStatusMessage({
+          type: "error",
+          text: res.error || "Failed to register subscription on server.",
+        });
       }
-    } catch (err: unknown) {
-      console.error("[PWA] Subscription error:", err);
-      setStatusMessage({
-        type: "error",
-        text: err instanceof Error ? err.message : "Notification permission denied or unavailable.",
-      });
     } finally {
       setLoading(false);
     }
   }
 
-  async function unsubscribeFromPush() {
+  // Use the modular unsubscribeFromPush utility
+  async function handleUnsubscribe() {
     setLoading(true);
     setStatusMessage(null);
     try {
-      await subscription?.unsubscribe();
-      setSubscription(null);
-      await unsubscribeUser();
-      setStatusMessage({ type: "success", text: "Unsubscribed from push notifications." });
-    } catch (err: unknown) {
-      console.error("[PWA] Unsubscribe error:", err);
-      setStatusMessage({ type: "error", text: "Failed to unsubscribe." });
+      const res = await unsubscribeFromPush(subscription);
+      if (res.success) {
+        setSubscription(null);
+        setStatusMessage({
+          type: "success",
+          text: "Unsubscribed from push notifications.",
+        });
+      } else {
+        setStatusMessage({
+          type: "error",
+          text: res.error || "Failed to unsubscribe.",
+        });
+      }
     } finally {
       setLoading(false);
     }
   }
 
-  async function sendTestNotification() {
+  // Send test push notification payload
+  async function handleSendTestNotification() {
     if (!subscription) return;
     setLoading(true);
     setStatusMessage(null);
     try {
-      const res = await sendNotification(message || "This is a test notification from your Next.js PWA!");
+      const res = await sendNotification(
+        message || "This is a test notification from your Next.js PWA!",
+      );
       if (res.success) {
-        setStatusMessage({ type: "success", text: "Notification dispatched successfully!" });
+        setStatusMessage({
+          type: "success",
+          text: "Notification dispatched successfully!",
+        });
         setMessage("");
       } else {
-        setStatusMessage({ type: "error", text: res.error || "Could not dispatch notification." });
+        setStatusMessage({
+          type: "error",
+          text: res.error || "Could not dispatch notification.",
+        });
       }
     } catch (err: unknown) {
       console.error("[PWA] Send error:", err);
-      setStatusMessage({ type: "error", text: "Failed to send notification." });
+      setStatusMessage({
+        type: "error",
+        text: "Failed to send notification.",
+      });
     } finally {
       setLoading(false);
     }
@@ -180,11 +188,15 @@ export function PushNotificationManager() {
                 className="flex-1"
               />
               <Button
-                onClick={sendTestNotification}
+                onClick={handleSendTestNotification}
                 disabled={loading}
-                className="gap-2 shrink-0"
+                className="gap-2 shrink-0 cursor-pointer"
               >
-                {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+                {loading ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Send className="size-4" />
+                )}
                 Send Test
               </Button>
             </div>
@@ -193,9 +205,9 @@ export function PushNotificationManager() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={unsubscribeFromPush}
+                onClick={handleUnsubscribe}
                 disabled={loading}
-                className="text-xs text-muted-foreground hover:text-destructive"
+                className="text-xs text-muted-foreground hover:text-destructive cursor-pointer"
               >
                 Unsubscribe Device
               </Button>
@@ -207,11 +219,15 @@ export function PushNotificationManager() {
               Subscribe this device to receive real-time web push notifications even when the application is closed.
             </p>
             <Button
-              onClick={subscribeToPush}
+              onClick={handleSubscribe}
               disabled={loading}
-              className="gap-2"
+              className="gap-2 cursor-pointer"
             >
-              {loading ? <Loader2 className="size-4 animate-spin" /> : <BellRing className="size-4" />}
+              {loading ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <BellRing className="size-4" />
+              )}
               Enable Notifications
             </Button>
           </div>
