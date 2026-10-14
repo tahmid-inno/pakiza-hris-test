@@ -7,3 +7,234 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Project Context & Agent Guidelines
+
+## 1. Project Overview
+
+**Project Name:** `next-js-template-industry-standard`  
+**Repository Type:** Production-ready, industry-standard enterprise web application template  
+**Runtime & Package Manager:** Bun (`bun@1.3.10`)  
+**Core Technologies:**
+
+- **Framework:** Next.js 16 (App Router, React Server Components, Server Actions)
+- **UI Library:** React 19 (`react` & `react-dom` 19.2.x)
+- **Language:** TypeScript 5 (Strict Mode, Bundler Resolution)
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`), OKLCH Color Space, `tw-animate-css`
+- **UI Component Primitives:** shadcn / `@base-ui/react` (Base UI instead of legacy Radix primitives)
+- **Icons:** `lucide-react`
+- **State Management:** Redux Toolkit 2.x + Redux Persist (SSR/Next.js hydration safe) + RTK Query
+- **PWA & Offline:** Native Progressive Web App with custom Service Worker, VAPID Web Push notifications (`web-push`), dynamic Web Manifest, and Add-to-Home-Screen prompt
+
+---
+
+## 2. Directory & Architecture Structure
+
+The project follows a **Feature-Sliced / Modular Architecture** combined with Next.js App Router conventions.
+
+```text
+├── public/                     # Static assets directly served by Next.js
+│   ├── icons/                  # PWA and favicon icons (various sizes & maskables)
+│   ├── images/                 # Static illustrations / images
+│   ├── badge.png, icon.png     # Web Push notification badges and icons
+│   └── sw.js                   # Custom Service Worker (pre-caching, push listener, notification clicks)
+├── src/
+│   ├── app/                    # Next.js App Router (Routing, Layouts, Server Actions)
+│   │   ├── (main)/             # Main marketing & public route group
+│   │   │   ├── (auth)/         # Authentication route group (login, register, etc.)
+│   │   │   ├── layout.tsx      # Main layout wrapper
+│   │   │   └── page.tsx        # Homepage route delegating to feature components
+│   │   ├── api/                # Next.js API Route Handlers (Edge / Node endpoints)
+│   │   ├── dashboard/          # Authenticated application / dashboard route group
+│   │   │   ├── layout.tsx      # Dashboard layout
+│   │   │   └── page.tsx        # Dashboard entry page
+│   │   ├── actions.ts          # Root server actions (e.g. Web Push subscription management)
+│   │   ├── error.tsx           # Global error boundary (client component)
+│   │   ├── loading.tsx         # Root loading spinner/skeleton
+│   │   ├── not-found.tsx       # Custom 404 page
+│   │   ├── layout.tsx          # Root layout: Fonts, ReduxProvider, JSON-LD Schema, SEO Metadata
+│   │   ├── globals.css         # Tailwind v4 import, OKLCH theme tokens, dark mode variables
+│   │   ├── manifest.ts         # Dynamic webmanifest generator powered by config/site.ts
+│   │   ├── robots.ts           # Dynamic robots.txt configuration
+│   │   └── sitemap.ts          # Dynamic sitemap.xml configuration
+│   ├── assets/                 # Local media assets imported directly into components
+│   ├── components/             # Reusable, cross-feature components
+│   │   ├── layouts/            # Reusable header, footer, sidebar layouts
+│   │   ├── pwa/                # PWA UI components (InstallPrompt, PushNotificationManager)
+│   │   ├── shared/             # General shared components (PaginationWithParams, SearchWithDebounce)
+│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA)
+│   ├── config/                 # Centralized configuration modules
+│   │   ├── navigation.ts       # Application navigation menus and route links
+│   │   └── site.ts             # Central source of truth for metadata, SEO, branding, PWA config
+│   ├── features/               # Modular Feature-Sliced modules (domain-driven)
+│   │   └── [feature-name]/     # e.g., auth, home, demo, products
+│   │       ├── api/            # API communication layers:
+│   │       │   ├── [name].api.ts     # Client-side RTK Query endpoints
+│   │       │   └── [name].server.ts  # Server Component native fetch endpoints
+│   │       ├── components/     # Feature-specific UI components
+│   │       ├── hooks/          # Feature-specific custom React hooks
+│   │       ├── pages/          # Feature page assemblies
+│   │       ├── schemas/        # Zod validation schemas
+│   │       ├── types/          # Feature-specific TypeScript interfaces
+│   │       └── utils/          # Feature-specific helper logic
+│   ├── hooks/                  # Global, shared React custom hooks
+│   ├── lib/                    # Reusable library configurations & utilities
+│   │   ├── api/
+│   │   │   └── fetch.ts        # Type-safe native fetch wrapper (apiFetch) for Server Components
+│   │   ├── constants/          # Application-wide constants
+│   │   ├── validations/        # Global validation schemas
+│   │   ├── base-url.ts         # Environment-based API base URL resolver
+│   │   ├── base-socket-url.ts  # Environment-based WebSocket base URL resolver
+│   │   ├── pwa-utils.ts        # PWA VAPID key conversion utilities (urlBase64ToUint8Array)
+│   │   └── utils.ts            # Tailwind class merger (cn = clsx + tailwind-merge)
+│   ├── services/               # Shared cross-cutting API services
+│   │   └── common.service.ts   # Shared RTK Query mutations & queries
+│   ├── store/                  # Global Redux Toolkit state management
+│   │   ├── slices/             # Redux slices (auth.slice.ts, etc.)
+│   │   ├── base-api.ts         # RTK Query root api configuration with token injection & tag types
+│   │   ├── hooks.ts            # Typed Redux hooks (useAppDispatch, useAppSelector)
+│   │   ├── index.ts            # Store factory makeStore() and Redux Persist configuration
+│   │   └── provider.tsx        # Client ReduxProvider using useRef to avoid SSR hydration leaks
+│   ├── types/                  # Global shared TypeScript interfaces
+│   │   └── common.ts           # Unified API response structures (TResponse, T_ApiResponse, TMeta, TError)
+│   └── utils/                  # Global helper functions
+│       └── removeEmptyFields.ts # Utility to sanitize filter/search query objects
+```
+
+---
+
+## 3. Core Coding Patterns & Architecture Rules
+
+### 3.1 Feature-Sliced Modularity
+
+- **Domain First:** Whenever adding a business feature (e.g. `products`, `orders`, `profile`), place it inside `src/features/<feature-name>/`.
+- **Do not bloat `src/components/`:** Only truly generic, domain-agnostic UI elements belong in `src/components/ui/` or `src/components/shared/`.
+- **Pages as Assemblers:** Route files (`src/app/**/page.tsx`) should remain lean and primarily delegate rendering to page or component assemblies inside `src/features/<feature-name>/`.
+
+### 3.2 Dual Data-Fetching Strategy
+
+This project adopts a clear separation between **Server-Side** and **Client-Side** data fetching:
+
+1. **Server Components & Server Actions (SSR / SSG):**
+   - Use `apiFetch<T>` from `@/lib/api/fetch.ts` inside Server Components or `[feature].server.ts`.
+   - Leverages native Next.js `fetch` caching and revalidation (`next: { revalidate, tags }`).
+   - Use Server Actions (`"use server"`) in `actions.ts` or feature-specific action files for server-executed mutations.
+2. **Client Components & Interactive State (RTK Query):**
+   - Use RTK Query endpoint definitions inside `[feature].api.ts` by injecting endpoints into `baseApi` (`@/store/base-api`).
+   - Automatically handles caching, optimistic updates, and cache invalidation via `tagTypes` (`"Auth"`, `"User"`, `"Product"`, `"Order"`).
+   - Automatically attaches the `Authorization: Bearer <token>` header from `RootState.auth.accessToken`.
+
+### 3.3 State Management (Redux Toolkit & Redux Persist)
+
+- **SSR-Friendly Store Factory:** The Redux store is created via `makeStore()` in `@/store/index.ts`.
+- **No Global Singleton in Client Components:** In `@/store/provider.tsx`, the store and persistor are instantiated using React `useRef` to prevent cross-request pollution during SSR.
+- **Typed Hooks:** Always use `useAppDispatch()` and `useAppSelector()` from `@/store/hooks.ts` instead of raw `useDispatch` and `useSelector`.
+- **Slice Persistence:** Only whitelist essential state (e.g., `auth`) in `persistConfig` to avoid stale local storage data.
+
+### 3.4 Standardized API Types & Error Handling
+
+- Use the standard types declared in `@/types/common.ts`:
+  - `TResponse<T>`: Standard response with `data`, `meta`, `error`, `success`, `message`.
+  - `T_ApiResponse<T>`: Simple response payload with `data`, `success`, `message`.
+  - `TMeta`: Pagination metadata (`limit`, `page`, `total`, `totalPage`).
+  - `TError`: Standard API error structure.
+  - `TQueryParam`: `{ key: string; value: string | undefined }`.
+- Clean empty parameters before submitting queries using `removeEmptyFields(queryObject)` from `@/utils/removeEmptyFields`.
+
+### 3.5 URL-Driven State for Search & Pagination
+
+- Keep filter, search, and pagination state in URL search parameters rather than volatile React state.
+- Use `SearchWithDebounce` (`@/components/shared/SearchWithDebounce`) for live search with automatic 500ms debounce and page reset.
+- Use `PaginationWithParams` (`@/components/shared/PaginationWithParams`) for server-compatible, bookmarkable pagination controls.
+
+### 3.6 PWA & Web Push Implementation
+
+- **Configuration:** Managed centrally in `src/config/site.ts` (`siteInfo.pwa`).
+- **Dynamic Manifest:** Generated via Next.js Metadata Route `src/app/manifest.ts`.
+- **Hydration-Safe Client Probing:** Use `useSyncExternalStore` (as seen in `InstallPrompt.tsx` and `PushNotificationManager.tsx`) to query browser-only APIs (`navigator.standalone`, `window.matchMedia`, `PushManager`) to avoid Next.js hydration mismatches.
+- **Service Worker:** Located at `/sw.js` with lifecycle pre-caching, auto-claim, push notification event handling, and notification click navigation.
+- **VAPID Security:** Keys configured via environment variables. Conversion to `Uint8Array` handled in `@/lib/pwa-utils.ts`.
+
+---
+
+## 4. Styling & UI Design Patterns
+
+### 4.1 Tailwind CSS v4 & OKLCH Theme
+
+- Tailwind CSS v4 is used with PostCSS (`@tailwindcss/postcss`).
+- Global CSS is imported in `src/app/globals.css` with `@import "tailwindcss";`, `@import "tw-animate-css";`, and `@import "shadcn/tailwind.css";`.
+- All color variables use the **OKLCH** color format for superior gamut and perceived brightness consistency.
+- Dark mode is configured via `@custom-variant dark (&:is(.dark *));` with complete color overrides for cards, popovers, sidebars, and borders.
+
+### 4.2 UI Component Architecture (@base-ui/react)
+
+- Components in `src/components/ui/` use **`@base-ui/react`** primitives (e.g. `ButtonPrimitive`, `InputPrimitive`) rather than older Radix UI packages.
+- Component styling is decoupled using `class-variance-authority` (`cva`) and merged via `cn()` (`clsx` + `tailwind-merge`).
+- UI components accept semantic variants (e.g., `variant: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link"`) and size tokens (`"xs" | "sm" | "default" | "lg" | "icon"`).
+
+### 4.3 Typography & Design Polish
+
+- Configured with Google Fonts in `src/app/layout.tsx`: `Inter` (sans), `Geist` (sans), `Geist_Mono` (mono).
+- High visual aesthetics: Glassmorphism (`backdrop-blur-*`), subtle borders (`border-border/50`), refined roundedness (`rounded-xl`, `rounded-2xl`), and responsive padding.
+
+---
+
+## 5. SEO & Metadata Conventions
+
+- **Centralized Single Source of Truth:** Never hardcode metadata, site titles, or URLs inside layouts or components. Always configure or read from `siteInfo` in `src/config/site.ts`.
+- **Root Layout Metadata:** Fully configured in `src/app/layout.tsx` for:
+  - Title templates (`%s | Next.js`)
+  - OpenGraph images and descriptions
+  - Twitter Card large preview
+  - Apple Web App capability
+  - Structured JSON-LD `Organization` schema
+- **Dynamic Search Engine Assets:**
+  - `src/app/sitemap.ts` generates `/sitemap.xml`
+  - `src/app/robots.ts` generates `/robots.txt`
+  - `src/app/manifest.ts` generates `/manifest.webmanifest`
+
+---
+
+## 6. Environment Variables & Development Workflow
+
+### 6.1 Environment Variables Setup
+
+Refer to `.env.example`:
+
+```bash
+# REST API Endpoints
+NEXT_PUBLIC_BASEURL_DEV=http://localhost:5000/api/v1
+NEXT_PUBLIC_BASEURL_PROD=https://api.example.com/api/v1
+
+# WebSocket Endpoints
+NEXT_PUBLIC_BASEURL_SOCKET_URL_DEV=http://localhost:5000
+NEXT_PUBLIC_BASEURL_SOCKET_URL_PROD=https://api.example.com
+
+# PWA Web Push (VAPID)
+# Generated via: npx web-push generate-vapid-keys
+NEXT_PUBLIC_VAPID_PUBLIC_KEY=your_public_vapid_key_here
+VAPID_PRIVATE_KEY=your_private_vapid_key_here
+VAPID_SUBJECT=mailto:support@example.com
+```
+
+### 6.2 Key Commands (Bun)
+
+- **Start Development Server:** `bun run dev`
+- **Development with HTTPS (for PWA testing):** `bun run dev --experimental-https`
+- **Build Production Bundle:** `bun run build`
+- **Start Production Server:** `bun run start`
+- **Lint Codebase:** `bun run lint`
+
+---
+
+## 7. Instructions for AI Agents & Developers
+
+1. **Check Existing Patterns First:** When creating a new feature, mirror the existing `src/features/auth` and `src/features/demo` pattern.
+2. **Do Not Hardcode Configurations:** Use `src/config/site.ts` for metadata, branding, and PWA options.
+3. **Keep Client vs Server Boundaries Crisp:**
+   - Add `"use client"` only when components use React hooks, browser APIs, or event listeners.
+   - Prefer React Server Components for data fetching and heavy rendering.
+4. **Preserve Next.js Agent Block:** Always preserve the `<!-- BEGIN:nextjs-agent-rules -->` block generated by Next.js at the top of this file.
+5. **Always Keep `AGENTS.md` Updated (Living Documentation):**
+   - Whenever introducing a new architectural pattern, global service, store slice, or new shared/common component (in `src/components/shared/`, `src/components/ui/`, `src/lib/`, etc.), **immediately document it in this file**.
+   - Keep the directory structure tree, coding conventions, and environment variables in sync with any modifications made to the project.
