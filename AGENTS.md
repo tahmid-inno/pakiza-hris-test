@@ -223,6 +223,24 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
   - `src/app/sitemap.ts` generates `/sitemap.xml`
   - `src/app/robots.ts` generates `/robots.txt`
   - `src/app/manifest.ts` generates `/manifest.webmanifest`
+- **Mandatory Route-Level Page Metadata & Canonical URLs (Standard Practice):**
+  - **Every page route (`src/app/**/page.tsx`) must export a typed `Metadata` object** from `next`.
+  - Must include:
+    - `title`: Page-specific title (automatically rendered via the root `%s | Next.js` template or direct title).
+    - `description`: Clean, descriptive summary of the page for search engines.
+    - `alternates.canonical`: The canonical relative path for the page (e.g., `"/"`, `"/test-notification"`, `"/dashboard"`).
+  - **Standard Implementation Pattern:**
+    ```typescript
+    import { Metadata } from "next";
+
+    export const metadata: Metadata = {
+      title: "Page Title",
+      description: "Descriptive page summary for SEO indexing.",
+      alternates: {
+        canonical: "/route-path",
+      },
+    };
+    ```
 
 ---
 
@@ -283,4 +301,19 @@ VAPID_SUBJECT=mailto:support@example.com
      bunx --bun shadcn@latest add <component-name>
      ```
    - **Never install or create UI components any other way:** Do NOT manually copy-paste from third-party sites or create custom primitives by hand. Always let the shadcn CLI install the configured `@base-ui/react` primitives.
+8. **Always Implement Page Metadata & Canonical URLs (Mandatory SEO Standard):**
+   - **Never omit metadata on any page:** Every `src/app/**/page.tsx` must export a typed `Metadata` object containing `title`, `description`, and `alternates: { canonical: "..." }`.
+   - Never create blank or metadata-free routes. Always adhere to:
+     ```typescript
+     import { Metadata } from "next";
+
+     export const metadata: Metadata = {
+       title: "Page Title",
+       description: "Page description for search engines.",
+       alternates: {
+         canonical: "/canonical-path",
+       },
+     };
+     ```
+
 
