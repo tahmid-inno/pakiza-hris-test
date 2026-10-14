@@ -54,7 +54,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── error.tsx           # Global error boundary (client component)
 │   │   ├── loading.tsx         # Root loading spinner/skeleton
 │   │   ├── not-found.tsx       # Custom 404 page
-│   │   ├── layout.tsx          # Root layout: Fonts, ReduxProvider, MobilePwaPrompt, SEO Metadata
+│   │   ├── layout.tsx          # Root layout: Fonts, ReduxProvider, NotificationPrompt, SEO Metadata
 │   │   ├── globals.css         # Tailwind v4 import, OKLCH theme tokens, dark mode variables
 │   │   ├── manifest.ts         # Dynamic webmanifest generator powered by config/site.ts
 │   │   ├── robots.ts           # Dynamic robots.txt configuration
@@ -62,7 +62,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   ├── assets/                 # Local media assets imported directly into components
 │   ├── components/             # Reusable, cross-feature components
 │   │   ├── layouts/            # Reusable header, footer, sidebar layouts
-│   │   ├── pwa/                # PWA UI components (InstallPrompt, MobilePwaPrompt, PushNotificationManager)
+│   │   ├── pwa/                # PWA UI components (InstallPrompt, NotificationPrompt, PushNotificationManager)
 │   │   ├── shared/             # General shared components (PaginationWithParams, SearchWithDebounce)
 │   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA)
 │   ├── config/                 # Centralized configuration modules
@@ -169,11 +169,13 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
 
 - **Configuration:** Managed centrally in `src/config/site.ts` (`siteInfo.pwa`).
 - **Dynamic Manifest:** Generated via Next.js Metadata Route `src/app/manifest.ts`.
-- **Hydration-Safe Client Probing:** Use `useSyncExternalStore` (as seen in `InstallPrompt.tsx`, `MobilePwaPrompt.tsx`, and `PushNotificationManager.tsx`) to query browser-only APIs (`navigator.standalone`, `window.matchMedia`, `PushManager`, viewport) to avoid Next.js hydration mismatches.
-- **Mobile Two-Step Onboarding Prompt (`MobilePwaPrompt.tsx`):**
-  - Mounted globally in `src/app/layout.tsx` to detect mobile viewports.
-  - Step 1: Bottom-sheet prompting users to turn on Push Notifications. User decision is stored in `localStorage` (`pwa_notif_prompt_choice`).
-  - Step 2: Bottom-sheet prompting users to install the PWA (or native iOS Safari instructions). Decision stored in `localStorage` (`pwa_install_prompt_choice`).
+- **Hydration-Safe Client Probing:** Query browser-only APIs (`navigator.standalone`, `window.matchMedia`, `PushManager`, `Notification`) safely to avoid Next.js hydration mismatches.
+- **Top-Center Notification Access Prompt (`NotificationPrompt.tsx`):**
+  - Mounted globally in `src/app/layout.tsx`.
+  - Automatically pops up from the top-middle of the screen for first-time visitors when push notifications are supported and unconfigured.
+  - Clicking **Enable Notifications** triggers `subscribeToPush()` and saves decision to `localStorage` (`pwa_notification_prompt_choice: "accepted"`).
+  - Clicking **Not now** / close saves decision to `localStorage` (`pwa_notification_prompt_choice: "dismissed"`) so the prompt is never shown again.
+  - Includes `window.__resetNotificationPrompt()` dev helper for easy testing.
 - **Testing & Management Console (`/test-notification`):**
   - Dedicated dashboard (`src/features/notifications/components/NotificationManager.tsx`) to inspect subscription status, browser permissions, quick preset templates, live payload dispatching, and recent delivery history.
 - **Service Worker:** Located at `/sw.js` with lifecycle pre-caching, auto-claim, push notification event handling, and notification click navigation.

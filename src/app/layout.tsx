@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ReduxProvider } from "@/store/provider";
 import { siteInfo } from "@/config/site";
+import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -119,7 +120,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify(organizationSchema),
           }}
         />
-        <ReduxProvider>{children}</ReduxProvider>
+        <ReduxProvider>
+          <NotificationPrompt />
+          {children}
+        </ReduxProvider>
       </body>
     </html>
   );
