@@ -42,6 +42,8 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   ├── app/                    # Next.js App Router (Routing, Layouts, Server Actions)
 │   │   ├── (main)/             # Main marketing & public route group
 │   │   │   ├── (auth)/         # Authentication route group (login, register, etc.)
+│   │   │   ├── test-notification/ # Push notification management testing center
+│   │   │   │   └── page.tsx    # Test-notification page route
 │   │   │   ├── layout.tsx      # Main layout wrapper
 │   │   │   └── page.tsx        # Homepage route delegating to feature components
 │   │   ├── api/                # Next.js API Route Handlers (Edge / Node endpoints)
@@ -52,7 +54,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── error.tsx           # Global error boundary (client component)
 │   │   ├── loading.tsx         # Root loading spinner/skeleton
 │   │   ├── not-found.tsx       # Custom 404 page
-│   │   ├── layout.tsx          # Root layout: Fonts, ReduxProvider, JSON-LD Schema, SEO Metadata
+│   │   ├── layout.tsx          # Root layout: Fonts, ReduxProvider, MobilePwaPrompt, SEO Metadata
 │   │   ├── globals.css         # Tailwind v4 import, OKLCH theme tokens, dark mode variables
 │   │   ├── manifest.ts         # Dynamic webmanifest generator powered by config/site.ts
 │   │   ├── robots.ts           # Dynamic robots.txt configuration
@@ -60,20 +62,21 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   ├── assets/                 # Local media assets imported directly into components
 │   ├── components/             # Reusable, cross-feature components
 │   │   ├── layouts/            # Reusable header, footer, sidebar layouts
-│   │   ├── pwa/                # PWA UI components (InstallPrompt, PushNotificationManager)
+│   │   ├── pwa/                # PWA UI components (InstallPrompt, MobilePwaPrompt, PushNotificationManager)
 │   │   ├── shared/             # General shared components (PaginationWithParams, SearchWithDebounce)
 │   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA)
 │   ├── config/                 # Centralized configuration modules
 │   │   ├── navigation.ts       # Application navigation menus and route links
 │   │   └── site.ts             # Central source of truth for metadata, SEO, branding, PWA config
 │   ├── features/               # Modular Feature-Sliced modules (domain-driven)
-│   │   └── [feature-name]/     # e.g., auth, home, demo, products
+│   │   └── [feature-name]/     # e.g., auth, home, demo, notifications
 │   │       ├── api/            # API communication layers:
 │   │       │   ├── [name].api.ts     # Client-side RTK Query endpoints
 │   │       │   └── [name].server.ts  # Server Component native fetch endpoints
 │   │       ├── components/     # Feature-specific UI components
+│   │       │   ├── index.tsx   # Root component entrypoint for the feature (exported to route)
+│   │       │   └── [sub-comp].tsx # Subcomponents specific to this feature
 │   │       ├── hooks/          # Feature-specific custom React hooks
-│   │       ├── pages/          # Feature page assemblies
 │   │       ├── schemas/        # Zod validation schemas
 │   │       ├── types/          # Feature-specific TypeScript interfaces
 │   │       └── utils/          # Feature-specific helper logic
@@ -108,8 +111,12 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 ### 3.1 Feature-Sliced Modularity
 
 - **Domain First:** Whenever adding a business feature (e.g. `products`, `orders`, `profile`), place it inside `src/features/<feature-name>/`.
+- **Root Entrypoint via `components/index.tsx`:**
+  - Every feature provides a `src/features/<feature-name>/components/index.tsx` file as the root component entrypoint.
+  - Subcomponents specific to that feature (e.g. `DemoCard.tsx`, `Hero.tsx`) live alongside it inside `src/features/<feature-name>/components/` and are composed into `index.tsx`.
+- **No `pages/` Directory Inside Features:**
+  - Route files (`src/app/**/page.tsx`) remain lean and import the feature's root component directly from `@/features/<feature-name>/components` (e.g., `import Home from "@/features/home/components";`).
 - **Do not bloat `src/components/`:** Only truly generic, domain-agnostic UI elements belong in `src/components/ui/` or `src/components/shared/`.
-- **Pages as Assemblers:** Route files (`src/app/**/page.tsx`) should remain lean and primarily delegate rendering to page or component assemblies inside `src/features/<feature-name>/`.
 
 ### 3.2 Dual Data-Fetching Strategy
 
@@ -151,7 +158,13 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
 
 - **Configuration:** Managed centrally in `src/config/site.ts` (`siteInfo.pwa`).
 - **Dynamic Manifest:** Generated via Next.js Metadata Route `src/app/manifest.ts`.
-- **Hydration-Safe Client Probing:** Use `useSyncExternalStore` (as seen in `InstallPrompt.tsx` and `PushNotificationManager.tsx`) to query browser-only APIs (`navigator.standalone`, `window.matchMedia`, `PushManager`) to avoid Next.js hydration mismatches.
+- **Hydration-Safe Client Probing:** Use `useSyncExternalStore` (as seen in `InstallPrompt.tsx`, `MobilePwaPrompt.tsx`, and `PushNotificationManager.tsx`) to query browser-only APIs (`navigator.standalone`, `window.matchMedia`, `PushManager`, viewport) to avoid Next.js hydration mismatches.
+- **Mobile Two-Step Onboarding Prompt (`MobilePwaPrompt.tsx`):**
+  - Mounted globally in `src/app/layout.tsx` to detect mobile viewports.
+  - Step 1: Bottom-sheet prompting users to turn on Push Notifications. User decision is stored in `localStorage` (`pwa_notif_prompt_choice`).
+  - Step 2: Bottom-sheet prompting users to install the PWA (or native iOS Safari instructions). Decision stored in `localStorage` (`pwa_install_prompt_choice`).
+- **Testing & Management Console (`/test-notification`):**
+  - Dedicated dashboard (`src/features/notifications/components/NotificationManager.tsx`) to inspect subscription status, browser permissions, quick preset templates, live payload dispatching, and recent delivery history.
 - **Service Worker:** Located at `/sw.js` with lifecycle pre-caching, auto-claim, push notification event handling, and notification click navigation.
 - **VAPID Security:** Keys configured via environment variables. Conversion to `Uint8Array` handled in `@/lib/pwa-utils.ts`.
 

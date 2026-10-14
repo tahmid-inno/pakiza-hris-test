@@ -47,6 +47,8 @@ export async function unsubscribeUser(): Promise<ActionResponse> {
 
 export async function sendNotification(
   message: string,
+  customTitle?: string,
+  customUrl?: string,
 ): Promise<ActionResponse> {
   if (!subscription) {
     return {
@@ -66,11 +68,11 @@ export async function sendNotification(
     await webpush.sendNotification(
       subscription,
       JSON.stringify({
-        title: siteInfo.shortName,
+        title: customTitle || siteInfo.shortName,
         body: message || "Test notification from Next.js PWA!",
         icon: siteInfo.icon,
         badge: "/badge.png",
-        url: "/",
+        url: customUrl || "/",
       }),
     );
     return { success: true };

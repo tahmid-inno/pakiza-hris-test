@@ -1,5 +1,4 @@
 import { siteInfo } from "@/config/site";
-import { PushNotificationManager } from "@/components/pwa/PushNotificationManager";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import {
   Sparkles,
@@ -9,8 +8,11 @@ import {
   Radio,
   Wifi,
   ArrowUpRight,
+  BellRing,
+  ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
@@ -52,6 +54,14 @@ export default function Home() {
               View Service Worker
               <ArrowUpRight className="size-3" />
             </Link>
+            <Link
+              href="/test-notification"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/90 px-3 py-1.5 rounded-lg border border-primary/30 hover:border-primary transition-colors bg-primary/10"
+            >
+              <BellRing className="size-3" />
+              Notification Management
+              <ArrowRight className="size-3" />
+            </Link>
           </div>
         </section>
 
@@ -68,16 +78,21 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm space-y-1.5">
-            <div className="flex items-center gap-2 text-primary font-medium text-sm">
-              <Radio className="size-4" />
-              <span>Web Push</span>
+          <Link
+            href="/test-notification"
+            className="group p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm space-y-1.5 hover:border-primary/50 transition-colors block"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-primary font-medium text-sm">
+                <Radio className="size-4" />
+                <span>Web Push</span>
+              </div>
+              <ArrowUpRight className="size-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
             </div>
             <p className="text-xs text-muted-foreground">
-              VAPID-authenticated background push notifications via Server
-              Actions & Web Push API.
+              VAPID-authenticated background push notifications. Open the testing console &rarr;
             </p>
-          </div>
+          </Link>
 
           <div className="p-4 rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm space-y-1.5">
             <div className="flex items-center gap-2 text-primary font-medium text-sm">
@@ -101,8 +116,29 @@ export default function Home() {
           {/* 1. Install Prompt Card */}
           <InstallPrompt />
 
-          {/* 2. Web Push Notifications Manager */}
-          <PushNotificationManager />
+          {/* 2. Notification Management Banner */}
+          <div className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <BellRing className="size-5" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-base tracking-tight">
+                  Notification Management Center
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Subscribe devices, configure VAPID credentials, and dispatch custom test alerts.
+                </p>
+              </div>
+            </div>
+
+            <Link href="/test-notification" className="shrink-0">
+              <Button size="sm" className="gap-2 w-full sm:w-auto">
+                Open Console
+                <ArrowRight className="size-4" />
+              </Button>
+            </Link>
+          </div>
         </section>
 
         {/* Developer Testing Guide */}
@@ -125,9 +161,14 @@ export default function Home() {
               or test over localhost.
             </li>
             <li>
-              <strong>Push Notifications:</strong> Click{" "}
-              <em>Enable Notifications</em>, grant browser permission, and click{" "}
-              <em>Send Test</em>.
+              <strong>Push Notifications:</strong> Navigate to{" "}
+              <Link
+                href="/test-notification"
+                className="text-primary hover:underline font-medium"
+              >
+                /test-notification
+              </Link>
+              , click <em>Subscribe Device</em>, grant browser permission, and dispatch custom notifications.
             </li>
           </ul>
         </section>
