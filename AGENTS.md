@@ -74,8 +74,13 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │       │   ├── [name].api.ts     # Client-side RTK Query endpoints
 │   │       │   └── [name].server.ts  # Server Component native fetch endpoints
 │   │       ├── components/     # Feature-specific UI components
-│   │       │   ├── index.tsx   # Root component entrypoint for the feature (exported to route)
-│   │       │   └── [sub-comp].tsx # Subcomponents specific to this feature
+│   │       │   ├── index.tsx   # Root component entrypoint orchestrating all sections
+│   │       │   ├── [section]/  # Section folder in kebab-case (e.g. banner, faq, google-reviews)
+│   │       │   │   ├── [section]-section.tsx # Main section layout/container
+│   │       │   │   ├── [section]-actions.tsx # Action buttons / triggers
+│   │       │   │   ├── [section]-card.tsx    # Card / item level subcomponent
+│   │       │   │   └── [section]-client.tsx  # Client boundary subcomponents if needed
+│   │       │   └── [other-section]/ # Additional section-specific subfolders
 │   │       ├── hooks/          # Feature-specific custom React hooks
 │   │       ├── schemas/        # Zod validation schemas
 │   │       ├── types/          # Feature-specific TypeScript interfaces
@@ -112,12 +117,17 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 
 - **Domain First:** Whenever adding a business feature (e.g. `products`, `orders`, `profile`), place it inside `src/features/<feature-name>/`.
 - **Root Entrypoint via `components/index.tsx`:**
-  - Every feature provides a `src/features/<feature-name>/components/index.tsx` file as the root component entrypoint.
-  - Subcomponents specific to that feature (e.g. `DemoCard.tsx`, `Hero.tsx`) live alongside it inside `src/features/<feature-name>/components/` and are composed into `index.tsx`.
+  - Every feature provides a `src/features/<feature-name>/components/index.tsx` file as the root component entrypoint exported to the route.
+  - `index.tsx` acts as the orchestrator/composer that imports and structures all section components.
+- **Section-Based Component Folders (Kebab-Case):**
+  - Inside `src/features/<feature-name>/components/`, organize UI components into **dedicated subfolders per section/widget** using `kebab-case` (e.g., `banner/`, `faq/`, `google-reviews/`, `how-it-works/`, `nationwide-coverage/`, `our-services/`, `trusted-by/`, `why-choose-us/`).
+  - **Kebab-Case File Naming:** All component files inside section folders follow strict `kebab-case.tsx` naming (e.g., `banner-section.tsx`, `banner-actions.tsx`, `banner-rating.tsx`, `banner-video.tsx`, `faq.tsx`, `faq-card.tsx`, `google-reviews.tsx`, `review-card.tsx`).
+- **Component Granularity (Small, Focused Pieces):**
+  - Avoid large, monolithic files. Break complex views down into single-responsibility, atomic subcomponents (actions, ratings, cards, previews, modals, badges).
+  - Distinguish client-side interactive subcomponents cleanly when necessary (e.g. `google-reviews2-client.tsx` with `"use client"`).
 - **No `pages/` Directory Inside Features:**
   - Route files (`src/app/**/page.tsx`) remain lean and import the feature's root component directly from `@/features/<feature-name>/components` (e.g., `import Home from "@/features/home/components";`).
 - **Do not bloat `src/components/`:** Only truly generic, domain-agnostic UI elements belong in `src/components/ui/` or `src/components/shared/`.
-- **Component Granularity (Small Pieces):** Avoid large, bloated files. Always decompose complex views into small, focused subcomponents (e.g., headers, cards, form sections, preview items, status badges) and compose them inside the feature's root `index.tsx`.
 
 ### 3.2 Dual Data-Fetching Strategy
 
@@ -253,8 +263,10 @@ VAPID_SUBJECT=mailto:support@example.com
 5. **Always Keep `AGENTS.md` Updated (Living Documentation):**
    - Whenever introducing a new architectural pattern, global service, store slice, or new shared/common component (in `src/components/shared/`, `src/components/ui/`, `src/lib/`, etc.), **immediately document it in this file**.
    - Keep the directory structure tree, coding conventions, and environment variables in sync with any modifications made to the project.
-6. **Decompose into Small, Focused Components (No Large Monoliths):**
+6. **Decompose into Small, Focused Components with Section-Based Folders:**
    - Always break UI down into small, single-responsibility pieces. Never write large, monolithic components.
-   - Extract sections (e.g., cards, headers, form controls, list items, status badges, modals) into dedicated subcomponent files inside the feature's `components/` directory.
-   - Compose these small pieces together inside `index.tsx` or parent layout components. This ensures clean readability, reusability, easy testing, and optimal React rendering performance.
+   - **Section Folders:** Group components by section inside `src/features/<feature-name>/components/<section-name>/` using `kebab-case` folder names (e.g., `banner/`, `faq/`, `google-reviews/`, `how-it-works/`, `our-services/`).
+   - **File Naming:** Name component files in `kebab-case.tsx` (e.g., `banner-section.tsx`, `banner-actions.tsx`, `faq-card.tsx`, `review-card.tsx`).
+   - **Root Orchestrator:** Compose these sections together inside `src/features/<feature-name>/components/index.tsx`.
+   - **Client Boundaries:** Isolate `"use client"` to the smallest possible subcomponents (e.g., `[section]-client.tsx`) to keep outer sections as Server Components.
 
