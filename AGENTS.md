@@ -191,7 +191,12 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
 - Tailwind CSS v4 is used with PostCSS (`@tailwindcss/postcss`).
 - Global CSS is imported in `src/app/globals.css` with `@import "tailwindcss";`, `@import "tw-animate-css";`, and `@import "shadcn/tailwind.css";`.
 - All color variables use the **OKLCH** color format for superior gamut and perceived brightness consistency.
-- Dark mode is configured via `@custom-variant dark (&:is(.dark *));` with complete color overrides for cards, popovers, sidebars, and borders.
+- **Strict Semantic Color Variables (No Hardcoded Hex/Arbitrary Values):**
+  - Always use Tailwind CSS semantic theme variables (e.g., `text-primary`, `bg-secondary`, `bg-card`, `text-foreground`, `border-border`, `text-muted-foreground`, `bg-accent`, `bg-destructive`).
+  - **Never use hardcoded hex or arbitrary values** like `text-[#ffffff]`, `bg-[#000000]`, `text-[#123456]`, or `border-[#e5e5e5]`. All elements must remain theme-aware.
+- **Dark Mode Variable Synchronization:**
+  - Dark mode is configured via `@custom-variant dark (&:is(.dark *));`.
+  - **Whenever `:root` color settings are updated or customized in `globals.css`, the `.dark` variables must also be updated and matched accordingly** based on the root scheme to ensure harmonious contrast, inverted luminance levels, and consistent visual balance across both modes.
 
 ### 4.2 UI Component Architecture (shadcn / @base-ui/react)
 
@@ -317,5 +322,9 @@ VAPID_SUBJECT=mailto:support@example.com
        },
      };
      ```
+9. **Always Use Tailwind CSS Color Variables (No Hardcoded Colors & Sync Dark Mode):**
+   - **Semantic Variables Only:** Always style components using defined Tailwind color variables (e.g. `text-primary`, `bg-secondary`, `bg-card`, `text-foreground`, `border-border`, `text-muted-foreground`, `bg-destructive`).
+   - **Never Use Hardcoded Values:** Do NOT write raw arbitrary colors like `text-[#ffffff]`, `bg-[#000000]`, `text-[#1e293b]`, or `border-[#cbd5e1]`.
+   - **Sync `.dark` with `:root` Changes:** Whenever editing or introducing theme colors in `:root` in `src/app/globals.css`, always update and match the corresponding `.dark` variables based on the root palette to maintain balanced contrast, inverted lightness, and dark-mode elegance.
 
 
