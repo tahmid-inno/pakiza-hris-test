@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { ReduxProvider } from "@/store/provider";
 import { siteInfo } from "@/config/site";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
+import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -122,6 +123,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <ReduxProvider>
           <NotificationPrompt />
+          <InstallAppPrompt />
           {children}
         </ReduxProvider>
       </body>

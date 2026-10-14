@@ -48,12 +48,14 @@ export function NotificationPrompt() {
       const res = await subscribeToPush();
       if (typeof window !== "undefined") {
         localStorage.setItem(STORAGE_KEY, res.success ? "accepted" : "dismissed");
+        window.dispatchEvent(new Event("pwa_notification_choice_saved"));
       }
       setIsOpen(false);
     } catch (err) {
       console.error("[PWA Notification Prompt] Error subscribing:", err);
       if (typeof window !== "undefined") {
         localStorage.setItem(STORAGE_KEY, "dismissed");
+        window.dispatchEvent(new Event("pwa_notification_choice_saved"));
       }
       setIsOpen(false);
     } finally {
@@ -64,6 +66,7 @@ export function NotificationPrompt() {
   function handleDecline() {
     if (typeof window !== "undefined") {
       localStorage.setItem(STORAGE_KEY, "dismissed");
+      window.dispatchEvent(new Event("pwa_notification_choice_saved"));
     }
     setIsOpen(false);
   }
