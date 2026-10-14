@@ -550,7 +550,7 @@ export function NotificationManager() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column (8 cols): Notification Testing Form */}
         <div className="lg:col-span-8 rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl p-6 sm:p-8 shadow-xl space-y-6">
-          <div className="flex items-center justify-between border-b border-border/40 pb-4">
+          <div className="flex items-center flex-wrap gap-2 justify-between border-b border-border/40 pb-4">
             <div>
               <h2 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
                 <Send className="size-4 text-primary" />
@@ -728,14 +728,14 @@ export function NotificationManager() {
                 No notifications sent in this session yet.
               </p>
             ) : (
-              <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-75 overflow-y-auto pr-1">
                 {history.map((item) => (
                   <div
                     key={item.id}
                     className="p-2.5 rounded-xl border border-border/50 bg-background/50 space-y-1 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-foreground truncate max-w-[160px]">
+                      <span className="font-medium text-foreground truncate max-w-40">
                         {item.title}
                       </span>
                       <span className="text-[10px] text-muted-foreground">
@@ -746,7 +746,7 @@ export function NotificationManager() {
                       {item.body}
                     </p>
                     <div className="flex items-center justify-between pt-1 text-[10px]">
-                      <span className="text-muted-foreground truncate max-w-[140px]">
+                      <span className="text-muted-foreground truncate max-w-35">
                         Target: {item.url}
                       </span>
                       <span
