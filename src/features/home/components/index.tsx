@@ -1,10 +1,24 @@
 import { siteInfo } from "@/config/site";
 import React from "react";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { PaginationWithParams } from "@/components/shared/PaginationWithParams";
 
 const HomePage = () => {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-6 gap-6 bg-background text-foreground transition-colors">
+      <div className="w-full  p-4 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md shadow-lg space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center sm:text-left">
+          Pagination with Limit & Jump to Page
+        </p>
+        <PaginationWithParams
+          totalPages={100}
+          totalItems={50}
+          defaultLimit={5}
+          limitOptions={[5, 10, 20, 50]}
+          showLimit={true}
+          showJumpToPage={true}
+        />
+      </div>
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">{siteInfo.name}</h1>
         <p className="text-sm text-muted-foreground">{siteInfo.description}</p>

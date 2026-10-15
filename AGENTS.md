@@ -166,7 +166,7 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
 
 - Keep filter, search, and pagination state in URL search parameters rather than volatile React state.
 - Use `SearchWithDebounce` (`@/components/shared/SearchWithDebounce`) for live search with automatic 500ms debounce and page reset.
-- Use `PaginationWithParams` (`@/components/shared/PaginationWithParams`) for server-compatible, bookmarkable pagination controls.
+- Use `PaginationWithParams` (`@/components/shared/PaginationWithParams`) for server-compatible, bookmarkable pagination controls with theme-aware OKLCH tokens, an optional rows-per-page limit dropdown (`showLimit={true}`), an optional debounced jump-to-page input with total pages validation (`showJumpToPage={true}`), and an optional total items range display (`totalItems` / `total`, e.g. "1-05 of 18 items") with fully responsive, non-wrapping layout architecture.
 
 ### 3.6 PWA & Web Push Implementation
 
