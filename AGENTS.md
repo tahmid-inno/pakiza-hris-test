@@ -24,6 +24,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **UI Component Primitives:** shadcn / `@base-ui/react` (Base UI instead of legacy Radix primitives)
 - **Icons:** `lucide-react`
 - **State Management:** Redux Toolkit 2.x + Redux Persist (SSR/Next.js hydration safe) + RTK Query
+- **Theming & Dark Mode:** `next-themes` (Light, Dark, and System modes with SSR hydration safety)
 - **PWA & Offline:** Native Progressive Web App with custom Service Worker, VAPID Web Push notifications (`web-push`), dynamic Web Manifest, and Add-to-Home-Screen prompt
 
 ---
@@ -54,17 +55,19 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── error.tsx           # Global error boundary (client component)
 │   │   ├── loading.tsx         # Root loading spinner/skeleton
 │   │   ├── not-found.tsx       # Custom 404 page
-│   │   ├── layout.tsx          # Root layout: Fonts, ReduxProvider, NotificationPrompt, InstallAppPrompt, SEO Metadata
+│   │   ├── layout.tsx          # Root layout: Fonts, ThemeProvider, ReduxProvider, NotificationPrompt, InstallAppPrompt, SEO Metadata
 │   │   ├── globals.css         # Tailwind v4 import, OKLCH theme tokens, dark mode variables
 │   │   ├── manifest.ts         # Dynamic webmanifest generator powered by config/site.ts
 │   │   ├── robots.ts           # Dynamic robots.txt configuration
 │   │   └── sitemap.ts          # Dynamic sitemap.xml configuration
 │   ├── assets/                 # Local media assets imported directly into components
 │   ├── components/             # Reusable, cross-feature components
+│   │   ├── theme-provider.tsx  # Next-themes ThemeProvider wrapper (shadcn standard)
+│   │   ├── theme-toggle.tsx    # Re-export of ThemeToggle / ModeToggle
 │   │   ├── layouts/            # Reusable header, footer, sidebar layouts
 │   │   ├── pwa/                # PWA UI components (InstallAppPrompt, InstallPrompt, NotificationPrompt, PushNotificationManager)
-│   │   ├── shared/             # General shared components (PaginationWithParams, SearchWithDebounce)
-│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA)
+│   │   ├── shared/             # General shared components (PaginationWithParams, SearchWithDebounce, ThemeToggle)
+│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA: button, dropdown-menu, input, tabs)
 │   ├── config/                 # Centralized configuration modules
 │   │   ├── navigation.ts       # Application navigation menus and route links
 │   │   └── site.ts             # Central source of truth for metadata, SEO, branding, PWA config
@@ -207,6 +210,16 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
 - **Dark Mode Variable Synchronization:**
   - Dark mode is configured via `@custom-variant dark (&:is(.dark *));`.
   - **Whenever `:root` color settings are updated or customized in `globals.css`, the `.dark` variables must also be updated and matched accordingly** based on the root scheme to ensure harmonious contrast, inverted luminance levels, and consistent visual balance across both modes.
+- **Dark Mode Implementation (`next-themes` + shadcn):**
+  - Managed via `next-themes` wrapped in `src/components/theme-provider.tsx` and mounted in `src/app/layout.tsx`.
+  - Root `html` tag includes `suppressHydrationWarning` to eliminate theme attribute mismatch logs.
+  - Automatically respects user system preferences with seamless `"light"`, `"dark"`, and `"system"` switching.
+- **Unified Theme Switcher Component (`ThemeToggle`):**
+  - Located at `src/components/shared/ThemeToggle.tsx` (re-exported at `@/components/theme-toggle`).
+  - Supports two presentation styles via `variant` prop (`"tab"` | `"dropdown"`, default: `"tab"`):
+    - `variant="tab"`: Segmented control using shadcn `<Tabs>` with Light, Dark, System triggers.
+    - `variant="dropdown"`: Compact icon trigger button with shadcn `<DropdownMenu>` containing icon + label options and active checkmark indicators.
+  - Hydration-safe using `useSyncExternalStore` for immediate, flicker-free client mounting.
 
 ### 4.2 UI Component Architecture (shadcn / @base-ui/react)
 
@@ -336,5 +349,12 @@ VAPID_SUBJECT=mailto:support@example.com
    - **Semantic Variables Only:** Always style components using defined Tailwind color variables (e.g. `text-primary`, `bg-secondary`, `bg-card`, `text-foreground`, `border-border`, `text-muted-foreground`, `bg-destructive`).
    - **Never Use Hardcoded Values:** Do NOT write raw arbitrary colors like `text-[#ffffff]`, `bg-[#000000]`, `text-[#1e293b]`, or `border-[#cbd5e1]`.
    - **Sync `.dark` with `:root` Changes:** Whenever editing or introducing theme colors in `:root` in `src/app/globals.css`, always update and match the corresponding `.dark` variables based on the root palette to maintain balanced contrast, inverted lightness, and dark-mode elegance.
+10. **Theme Management & ThemeToggle Component Usage:**
+    - Always use the shared `<ThemeToggle />` component (`@/components/shared/ThemeToggle` or `@/components/theme-toggle`) whenever presenting theme switching options to the user.
+    - Provide the appropriate variant for the context:
+      - `variant="tab"` (default): Ideal for settings views, cards, or hero control centers.
+      - `variant="dropdown"`: Ideal for compact headers, navigation bars, or floating toolbars.
+    - Never manually mutate `document.documentElement` class names or bypass `next-themes`; always use `useTheme()` for reactive theme changes.
+
 
 

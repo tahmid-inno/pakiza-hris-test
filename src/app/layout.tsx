@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ReduxProvider } from "@/store/provider";
 import { siteInfo } from "@/config/site";
+import { ThemeProvider } from "@/components/theme-provider";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
 
@@ -105,6 +106,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={cn(
         "h-full",
         "antialiased",
@@ -121,11 +123,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify(organizationSchema),
           }}
         />
-        <ReduxProvider>
-          <NotificationPrompt />
-          <InstallAppPrompt />
-          {children}
-        </ReduxProvider>
+        <ThemeProvider
+          attribute="class"
+          // light | dark | system
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <ReduxProvider>
+            <NotificationPrompt />
+            <InstallAppPrompt />
+            {children}
+          </ReduxProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
