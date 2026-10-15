@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import Dashboard from "@/features/dashboard/components";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -9,9 +10,6 @@ export const metadata: Metadata = {
   },
 };
 
-const page = () => {
-  return <div>page</div>;
-};
-
-export default page;
-
+export default function DashboardPage() {
+  return <Dashboard />;
+}

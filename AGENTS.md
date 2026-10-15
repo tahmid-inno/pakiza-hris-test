@@ -49,7 +49,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   │   └── page.tsx        # Homepage route delegating to feature components
 │   │   ├── api/                # Next.js API Route Handlers (Edge / Node endpoints)
 │   │   ├── dashboard/          # Authenticated application / dashboard route group
-│   │   │   ├── layout.tsx      # Dashboard layout
+│   │   │   ├── layout.tsx      # Dashboard layout with permanent sidebar-07, header, breadcrumbs & theme toggle
 │   │   │   └── page.tsx        # Dashboard entry page
 │   │   ├── actions.ts          # Root server actions (e.g. Web Push subscription management)
 │   │   ├── error.tsx           # Global error boundary (client component)
@@ -62,12 +62,13 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   └── sitemap.ts          # Dynamic sitemap.xml configuration
 │   ├── assets/                 # Local media assets imported directly into components
 │   ├── components/             # Reusable, cross-feature components
+│   │   ├── app-sidebar.tsx     # Application sidebar (sidebar-07) with brand logo and navigation
 │   │   ├── theme-provider.tsx  # Next-themes ThemeProvider wrapper (shadcn standard)
 │   │   ├── theme-toggle.tsx    # Re-export of ThemeToggle / ModeToggle
 │   │   ├── layouts/            # Reusable header, footer, sidebar layouts
 │   │   ├── pwa/                # PWA UI components (InstallAppPrompt, InstallPrompt, NotificationPrompt, PushNotificationManager)
 │   │   ├── shared/             # General shared components (ConfirmModal, PaginationWithParams, SearchWithDebounce, ThemeToggle)
-│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA: alert-dialog, button, dropdown-menu, input, tabs)
+│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA: alert-dialog, avatar, breadcrumb, button, collapsible, dropdown-menu, input, separator, sheet, sidebar, skeleton, tabs, tooltip)
 │   ├── config/                 # Centralized configuration modules
 │   │   ├── navigation.ts       # Application navigation menus and route links
 │   │   └── site.ts             # Central source of truth for metadata, SEO, branding, PWA config
