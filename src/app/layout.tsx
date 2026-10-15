@@ -88,7 +88,7 @@ export const metadata: Metadata = {
 
   icons: {
     icon: siteInfo.icon,
-    apple: "/icons/apple-touch-icon.png",
+    apple: siteInfo.pwa.appleTouchIcon,
   },
 
   verification: siteInfo.verification,

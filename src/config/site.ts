@@ -15,6 +15,9 @@ export interface SitePwaConfig {
   scope: string;
   categories?: string[];
   icons: SitePwaIcon[];
+  appleTouchIcon: string;
+  badge: string;
+  icon: string;
 }
 
 export interface SiteInfo {
@@ -148,27 +151,30 @@ export const siteInfo: SiteInfo = {
     orientation: "portrait-primary",
     scope: "/",
     categories: ["productivity", "developer-tools"],
+    appleTouchIcon: "/pwa/apple-touch-icon.png",
+    badge: "/pwa/badge.png",
+    icon: "/pwa/icon.png",
     icons: [
       {
-        src: "/icons/icon-192x192.png",
+        src: "/pwa/icon-192x192.png",
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-512x512.png",
+        src: "/pwa/icon-512x512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-maskable-192x192.png",
+        src: "/pwa/icon-maskable-192x192.png",
         sizes: "192x192",
         type: "image/png",
         purpose: "maskable",
       },
       {
-        src: "/icons/icon-maskable-512x512.png",
+        src: "/pwa/icon-maskable-512x512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

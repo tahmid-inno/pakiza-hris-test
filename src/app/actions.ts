@@ -70,8 +70,8 @@ export async function sendNotification(
       JSON.stringify({
         title: customTitle || siteInfo.shortName,
         body: message || "Test notification from Next.js PWA!",
-        icon: siteInfo.icon,
-        badge: "/badge.png",
+        icon: siteInfo.pwa.icon || siteInfo.icon,
+        badge: siteInfo.pwa.badge,
         url: customUrl || "/",
       }),
     );

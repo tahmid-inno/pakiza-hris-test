@@ -10,8 +10,8 @@ self.addEventListener('push', function (event) {
 
     const options = {
       body: data.body || 'New notification received.',
-      icon: data.icon || '/icons/icon-192x192.png',
-      badge: data.badge || '/badge.png',
+      icon: data.icon || '/pwa/icon-192x192.png',
+      badge: data.badge || '/pwa/badge.png',
       vibrate: [100, 50, 100],
       data: {
         dateOfArrival: Date.now(),

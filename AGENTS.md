@@ -35,9 +35,9 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 
 ```text
 ├── public/                     # Static assets directly served by Next.js
-│   ├── icons/                  # PWA and favicon icons (various sizes & maskables)
+│   ├── pwa/                    # Dedicated PWA assets (app icons, maskables, apple-touch-icon, push badges)
 │   ├── images/                 # Static illustrations / images
-│   ├── badge.png, icon.png     # Web Push notification badges and icons
+│   ├── favicon.ico             # Default browser favicon
 │   └── sw.js                   # Custom Service Worker (pre-caching, push listener, notification clicks)
 ├── src/
 │   ├── app/                    # Next.js App Router (Routing, Layouts, Server Actions)

@@ -3,10 +3,11 @@ const CACHE_NAME = 'next-pwa-v1';
 const STATIC_ASSETS = [
   '/',
   '/favicon.ico',
-  '/icons/icon-192x192.png',
-  '/icons/icon-512x512.png',
-  '/badge.png',
-  '/icon.png',
+  '/pwa/icon-192x192.png',
+  '/pwa/icon-512x512.png',
+  '/pwa/badge.png',
+  '/pwa/icon.png',
+  '/pwa/apple-touch-icon.png',
 ];
 
 // Install: pre-cache core assets & activate immediately
@@ -53,8 +54,8 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: data.body || 'You have a new update.',
-    icon: data.icon || '/icons/icon-192x192.png',
-    badge: data.badge || '/badge.png',
+    icon: data.icon || '/pwa/icon-192x192.png',
+    badge: data.badge || '/pwa/badge.png',
     vibrate: [100, 50, 100],
     data: {
       dateOfArrival: Date.now(),
