@@ -3,9 +3,9 @@
 import * as React from "react";
 
 import Link from "next/link";
+import Image from "next/image";
 import { siteInfo } from "@/config/site";
 import { NavMain } from "@/components/nav-main";
-import { NavProjects } from "@/components/nav-projects";
 import { NavUser } from "@/components/nav-user";
 import {
   Sidebar,
@@ -18,17 +18,15 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import {
+  LayoutDashboardIcon,
   TerminalSquareIcon,
   BotIcon,
   BookOpenIcon,
   Settings2Icon,
-  FrameIcon,
   PieChartIcon,
-  MapIcon,
-  LayersIcon,
 } from "lucide-react";
 
-// This is sample data.
+// Navigation data showcasing both direct links and dropdown menus
 const data = {
   user: {
     name: "shadcn",
@@ -37,22 +35,31 @@ const data = {
   },
   navMain: [
     {
+      title: "Overview",
+      url: "/dashboard",
+      icon: <LayoutDashboardIcon />,
+    },
+    {
+      title: "Analytics",
+      url: "/dashboard/analytics",
+      icon: <PieChartIcon />,
+    },
+    {
       title: "Playground",
       url: "#",
       icon: <TerminalSquareIcon />,
-      isActive: true,
       items: [
         {
           title: "History",
-          url: "#",
+          url: "/dashboard/playground/history",
         },
         {
           title: "Starred",
-          url: "#",
+          url: "/dashboard/playground/starred",
         },
         {
           title: "Settings",
-          url: "#",
+          url: "/dashboard/playground/settings",
         },
       ],
     },
@@ -63,15 +70,15 @@ const data = {
       items: [
         {
           title: "Genesis",
-          url: "#",
+          url: "/dashboard/models/genesis",
         },
         {
           title: "Explorer",
-          url: "#",
+          url: "/dashboard/models/explorer",
         },
         {
           title: "Quantum",
-          url: "#",
+          url: "/dashboard/models/quantum",
         },
       ],
     },
@@ -82,19 +89,19 @@ const data = {
       items: [
         {
           title: "Introduction",
-          url: "#",
+          url: "/dashboard/docs/intro",
         },
         {
           title: "Get Started",
-          url: "#",
+          url: "/dashboard/docs/get-started",
         },
         {
           title: "Tutorials",
-          url: "#",
+          url: "/dashboard/docs/tutorials",
         },
         {
           title: "Changelog",
-          url: "#",
+          url: "/dashboard/docs/changelog",
         },
       ],
     },
@@ -105,38 +112,21 @@ const data = {
       items: [
         {
           title: "General",
-          url: "#",
+          url: "/dashboard/settings/general",
         },
         {
           title: "Team",
-          url: "#",
+          url: "/dashboard/settings/team",
         },
         {
           title: "Billing",
-          url: "#",
+          url: "/dashboard/settings/billing",
         },
         {
           title: "Limits",
-          url: "#",
+          url: "/dashboard/settings/limits",
         },
       ],
-    },
-  ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: <FrameIcon />,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: <PieChartIcon />,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: <MapIcon />,
     },
   ],
 };
@@ -146,35 +136,77 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
-          <SidebarMenuItem>
+          <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
             <SidebarMenuButton
               size="lg"
               render={<Link href="/dashboard" />}
-              className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground cursor-pointer"
+              className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground cursor-pointer group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:h-8! group-data-[collapsible=icon]:justify-center"
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-                <LayersIcon className="size-4" />
+              {/* Collapsed icon mode: Show Favicon */}
+              <div className="hidden group-data-[collapsible=icon]:flex aspect-square size-7 items-center justify-center rounded-lg overflow-hidden shrink-0">
+                <Image
+                  src={siteInfo.icon || "/favicon.ico"}
+                  alt={siteInfo.name}
+                  width={28}
+                  height={28}
+                  className="size-full object-contain"
+                  unoptimized
+                  priority
+                />
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold tracking-tight text-foreground">
-                  {siteInfo.name}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">
-                  Dashboard
-                </span>
+
+              {/* Expanded mode: Show Logo on large devices, Favicon on small devices */}
+              <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden w-full min-w-0">
+                {/* Large screens (>= md): Brand Logo */}
+                <div className="hidden md:flex aspect-square size-8 items-center justify-center rounded-lg overflow-hidden shrink-0">
+                  <Image
+                    src={siteInfo.logo}
+                    alt={siteInfo.name}
+                    width={32}
+                    height={32}
+                    className="size-full object-contain"
+                    priority
+                  />
+                </div>
+
+                {/* Small screens (< md): Favicon */}
+                <div className="flex md:hidden aspect-square size-8 items-center justify-center rounded-lg overflow-hidden shrink-0">
+                  <Image
+                    src={siteInfo.icon || "/favicon.ico"}
+                    alt={siteInfo.name}
+                    width={32}
+                    height={32}
+                    className="size-full object-contain"
+                    unoptimized
+                    priority
+                  />
+                </div>
+
+                <div className="grid flex-1 text-left text-sm leading-tight min-w-0">
+                  <span className="truncate font-semibold tracking-tight text-foreground">
+                    {siteInfo.name}
+                  </span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    Dashboard
+                  </span>
+                </div>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
+
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
       </SidebarContent>
+
       <SidebarFooter>
         <NavUser user={data.user} />
       </SidebarFooter>
+
       <SidebarRail />
     </Sidebar>
   );
 }
+
+export default AppSidebar;

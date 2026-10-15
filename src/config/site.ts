@@ -92,7 +92,7 @@ export const siteInfo: SiteInfo = {
   siteName: "Next.js",
 
   // Branding
-  logo: "https://nextjs.org/icons/next.svg",
+  logo: "/images/logo/logo.png",
   icon: "/favicon.ico",
   image: "https://nextjs.org/static/images/og-image.png",
 
