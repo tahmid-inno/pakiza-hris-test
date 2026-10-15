@@ -165,8 +165,15 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
 ### 3.5 URL-Driven State for Search & Pagination
 
 - Keep filter, search, and pagination state in URL search parameters rather than volatile React state.
-- Use `SearchWithDebounce` (`@/components/shared/SearchWithDebounce`) for live search with automatic 500ms debounce and page reset.
-- Use `PaginationWithParams` (`@/components/shared/PaginationWithParams`) for server-compatible, bookmarkable pagination controls with theme-aware OKLCH tokens, an optional rows-per-page limit dropdown (`showLimit={true}`), an optional debounced jump-to-page input with total pages validation (`showJumpToPage={true}`), and an optional total items range display (`totalItems` / `total`, e.g. "1-05 of 18 items") with fully responsive, non-wrapping layout architecture.
+- **Mandatory Standard for Search (`SearchWithDebounce`):**
+  - **Always use `SearchWithDebounce` (`@/components/shared/SearchWithDebounce`) whenever search functionality is needed anywhere across the application or on any project.** Never create ad-hoc text inputs or un-debounced search fields.
+  - Automatically synchronizes search queries to URL search parameters (`?search=` by default, customizable via `name`).
+  - Built-in 500ms debounce (configurable via `debounceMs`) to eliminate redundant API requests and router navigations.
+  - Automatically resets pagination (`?page=1`, configurable via `pageParamName`) upon new search queries to prevent empty page states.
+  - Built-in `isLoading` state: when `isLoading={true}` (e.g. while RTK Query or server search is pending), replaces the search icon with a smooth animated spinner (`Loader2`).
+  - Built-in clear button (`X`) using shadcn primitives, with 100% theme-aware semantic OKLCH variables (zero hardcoded colors).
+- **Mandatory Standard for Pagination (`PaginationWithParams`):**
+  - Use `PaginationWithParams` (`@/components/shared/PaginationWithParams`) for server-compatible, bookmarkable pagination controls with theme-aware OKLCH tokens, an optional rows-per-page limit dropdown (`showLimit={true}`), an optional debounced jump-to-page input with total pages validation (`showJumpToPage={true}`), and an optional total items range display (`totalItems` / `total`, e.g. "1-05 of 18 items") with fully responsive, non-wrapping layout architecture.
 
 ### 3.6 PWA & Web Push Implementation
 

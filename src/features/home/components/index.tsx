@@ -2,10 +2,12 @@ import { siteInfo } from "@/config/site";
 import React from "react";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { PaginationWithParams } from "@/components/shared/PaginationWithParams";
+import SearchWithDebounce from "@/components/shared/SearchWithDebounce";
 
 const HomePage = () => {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-6 gap-6 bg-background text-foreground transition-colors">
+      <SearchWithDebounce />
       <div className="w-full  p-4 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md shadow-lg space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center sm:text-left">
           Pagination with Limit & Jump to Page
