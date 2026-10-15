@@ -3,6 +3,7 @@ import React from "react";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { PaginationWithParams } from "@/components/shared/PaginationWithParams";
 import SearchWithDebounce from "@/components/shared/SearchWithDebounce";
+import { ModalsDemo } from "./modals-demo";
 
 const HomePage = () => {
   return (
@@ -43,6 +44,8 @@ const HomePage = () => {
           <ThemeToggle variant="dropdown" />
         </div>
       </div>
+
+      <ModalsDemo />
     </main>
   );
 };

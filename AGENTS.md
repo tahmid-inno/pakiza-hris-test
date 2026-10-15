@@ -66,8 +66,8 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── theme-toggle.tsx    # Re-export of ThemeToggle / ModeToggle
 │   │   ├── layouts/            # Reusable header, footer, sidebar layouts
 │   │   ├── pwa/                # PWA UI components (InstallAppPrompt, InstallPrompt, NotificationPrompt, PushNotificationManager)
-│   │   ├── shared/             # General shared components (PaginationWithParams, SearchWithDebounce, ThemeToggle)
-│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA: button, dropdown-menu, input, tabs)
+│   │   ├── shared/             # General shared components (ConfirmModal, PaginationWithParams, SearchWithDebounce, ThemeToggle)
+│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA: alert-dialog, button, dropdown-menu, input, tabs)
 │   ├── config/                 # Centralized configuration modules
 │   │   ├── navigation.ts       # Application navigation menus and route links
 │   │   └── site.ts             # Central source of truth for metadata, SEO, branding, PWA config
@@ -174,6 +174,18 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
   - Built-in clear button (`X`) using shadcn primitives, with 100% theme-aware semantic OKLCH variables (zero hardcoded colors).
 - **Mandatory Standard for Pagination (`PaginationWithParams`):**
   - Use `PaginationWithParams` (`@/components/shared/PaginationWithParams`) for server-compatible, bookmarkable pagination controls with theme-aware OKLCH tokens, an optional rows-per-page limit dropdown (`showLimit={true}`), an optional debounced jump-to-page input with total pages validation (`showJumpToPage={true}`), and an optional total items range display (`totalItems` / `total`, e.g. "1-05 of 18 items") with fully responsive, non-wrapping layout architecture.
+- **Mandatory Standard for Confirmation, Warning & Delete Dialogs (`ConfirmModal`):**
+  - **Always use `ConfirmModal` (`@/components/shared/ConfirmModal`) whenever user confirmation or warning is required before sensitive or irreversible actions.** Never use browser `window.confirm()` or create ad-hoc dialogs.
+  - Built directly on top of shadcn `@/components/ui/alert-dialog` primitives (`@base-ui/react`) with accessible focus restoration and keyboard trapping.
+  - Presets via `variant` prop (`"danger"` | `"warning"` | `"info"` | `"default"`, default: `"danger"`):
+    - `"danger"`: Red destructive badge with trash icon and destructive confirm action button.
+    - `"warning"`: Amber caution badge with alert triangle icon for non-destructive warnings (e.g. unsaved changes).
+    - `"info"`: Primary accent info badge.
+    - `"default"`: Neutral confirmation style.
+  - Supports both controlled mode (`open`, `onOpenChange`) and uncontrolled trigger mode (`trigger={<Button ...>}`).
+  - Built-in async Promise handling: if `onConfirm` returns a `Promise`, automatically triggers internal `isLoading` with animated `Loader2` spinner, disables cancel/confirm actions, and waits for resolution.
+  - Supports external `isLoading` and customizable `loadingText` (e.g. "Deleting...", "Saving...").
+  - 100% theme-aware OKLCH semantic color tokens with zero hardcoded colors.
 
 ### 3.6 PWA & Web Push Implementation
 
@@ -362,6 +374,11 @@ VAPID_SUBJECT=mailto:support@example.com
       - `variant="tab"` (default): Ideal for settings views, cards, or hero control centers.
       - `variant="dropdown"`: Ideal for compact headers, navigation bars, or floating toolbars.
     - Never manually mutate `document.documentElement` class names or bypass `next-themes`; always use `useTheme()` for reactive theme changes.
+11. **Confirmation, Warning & Delete Action Dialogs (`ConfirmModal`):**
+    - Always use `<ConfirmModal />` from `@/components/shared/ConfirmModal` for delete confirmations, irreversible action warnings, or discard prompts.
+    - Select the appropriate variant (`variant="danger"` for deletions; `variant="warning"` for unsaved changes/caution).
+    - Provide asynchronous `onConfirm` functions when dispatching deletions to allow the built-in `Loader2` spinner and disabled state to prevent duplicate submissions.
+
 
 
 
