@@ -73,38 +73,73 @@ export const SearchWithDebounce = ({
   const router = useRouter();
   const pathname = usePathname();
 
-  const paramValue = searchParams.get(name) || "";
+  const getLiveSearchParams = React.useCallback(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search);
+    }
+    return new URLSearchParams(searchParams.toString());
+  }, [searchParams]);
+
+  const deleteSearchKeys = React.useCallback(
+    (params: URLSearchParams) => {
+      params.delete(name);
+      if (name === "search") {
+        params.delete("searchTerm");
+      } else if (name === "searchTerm") {
+        params.delete("search");
+      }
+    },
+    [name],
+  );
+
+  const paramValue =
+    searchParams.get(name) ||
+    (name === "search" ? searchParams.get("searchTerm") : null) ||
+    "";
   const [searchQuery, setSearchQuery] = useState(paramValue);
 
-  // Sync internal state when URL parameter changes (e.g. on Reset Filters)
+  // Sync internal state when URL parameter changes (e.g. on Reset Filters or browser navigation)
   useEffect(() => {
+    const params = getLiveSearchParams();
+    const liveVal =
+      params.get(name) ||
+      (name === "search" ? params.get("searchTerm") : null) ||
+      "";
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSearchQuery(paramValue);
-  }, [paramValue]);
+    setSearchQuery(liveVal);
+  }, [searchParams, name, getLiveSearchParams]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const currentParam = searchParams.get(name) || "";
+      const params = getLiveSearchParams();
+      const currentParam =
+        params.get(name) ||
+        (name === "search" ? params.get("searchTerm") : null) ||
+        "";
       const trimmedValue = searchQuery.trim();
 
       if (trimmedValue === currentParam) return;
 
-      const params = new URLSearchParams(searchParams.toString());
       if (trimmedValue) {
         params.set(name, trimmedValue);
+        if (name === "search" && params.has("searchTerm")) {
+          params.delete("searchTerm");
+        } else if (name === "searchTerm" && params.has("search")) {
+          params.delete("search");
+        }
       } else {
-        params.delete(name);
+        deleteSearchKeys(params);
       }
 
-      // Reset page to 1 on new search
-      if (pageParamName) {
+      // Reset page to 1 on new search only if page param was present
+      if (pageParamName && params.has(pageParamName)) {
         params.delete(pageParamName);
       }
 
       const queryString = params.toString();
       const url = queryString ? `${pathname}?${queryString}` : pathname;
 
-      router.replace(url);
+      router.replace(url, { scroll: false });
       onSearch?.(trimmedValue);
     }, debounceMs);
 
@@ -114,10 +149,11 @@ export const SearchWithDebounce = ({
     name,
     pathname,
     router,
-    searchParams,
     debounceMs,
     pageParamName,
     onSearch,
+    getLiveSearchParams,
+    deleteSearchKeys,
   ]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -129,14 +165,18 @@ export const SearchWithDebounce = ({
   const handleClear = () => {
     setSearchQuery("");
     onChange?.("");
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete(name);
-    if (pageParamName) {
+
+    const params = getLiveSearchParams();
+    deleteSearchKeys(params);
+
+    if (pageParamName && params.has(pageParamName)) {
       params.delete(pageParamName);
     }
+
     const queryString = params.toString();
     const url = queryString ? `${pathname}?${queryString}` : pathname;
-    router.replace(url);
+
+    router.replace(url, { scroll: false });
     onSearch?.("");
   };
 
