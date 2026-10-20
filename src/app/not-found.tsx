@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-6">
+    <div className="flex min-h-screen items-center justify-center px-6">
       <div className="w-full max-w-lg text-center">
         <p className="text-8xl font-bold tracking-tight text-primary/10">404</p>
 
