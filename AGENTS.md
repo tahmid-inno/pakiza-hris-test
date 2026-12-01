@@ -103,6 +103,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   └── utils.ts            # Tailwind class merger (cn = clsx + tailwind-merge)
 │   ├── services/               # Shared cross-cutting API services
 │   │   └── common.service.ts   # Shared RTK Query mutations & queries
+│   ├── proxy.ts                # Next.js 16 route proxy protecting /dashboard routes
 │   ├── store/                  # Global Redux Toolkit state management
 │   │   ├── slices/             # Redux slices (auth.slice.ts, etc.)
 │   │   ├── base-api.ts         # RTK Query root api configuration with token injection & tag types
