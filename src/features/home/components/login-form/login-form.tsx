@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowRight,
   Eye,
@@ -10,6 +11,7 @@ import {
   Lock,
   User,
 } from "lucide-react";
+import { useForm } from "react-hook-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,16 +27,36 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { siteInfo } from "@/config/site";
+import {
+  loginSchema,
+  type LoginFormValues,
+} from "@/features/home/schemas/login.schema";
 
 const SECURITY_STANDARDS = ["AES-256", "SOC 2", "GDPR"] as const;
 
-const LoginForm = () => {
-  const [userId, setUserId] = React.useState("");
-  const [password, setPassword] = React.useState("");
+interface LoginFormProps {
+  onSubmit?: (values: LoginFormValues) => Promise<void> | void;
+}
+
+const LoginForm = ({ onSubmit }: LoginFormProps) => {
   const [rememberMe, setRememberMe] = React.useState(true);
   const [showPassword, setShowPassword] = React.useState(false);
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      user_id: "",
+      password: "",
+    },
+  });
+
+  const handleFormSubmit = async (values: LoginFormValues) => {
+    console.log(values)
+    await onSubmit?.(values);
   };
 
   return (
@@ -69,7 +91,11 @@ const LoginForm = () => {
         </CardHeader>
 
         <CardContent className="gap-4">
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form
+            onSubmit={handleSubmit(handleFormSubmit)}
+            noValidate
+            className="space-y-4"
+          >
             <div className="space-y-2">
               <Label
                 htmlFor="user-id"
@@ -84,12 +110,16 @@ const LoginForm = () => {
                   type="text"
                   placeholder="Enter your user ID"
                   autoComplete="username"
-                  value={userId}
-                  onChange={(e) => setUserId(e.target.value)}
+                  aria-invalid={Boolean(errors.user_id)}
                   className="h-11 rounded-full pl-10 pr-4"
-                  required
+                  {...register("user_id")}
                 />
               </div>
+              {errors.user_id && (
+                <p role="alert" className="px-1 text-xs text-destructive">
+                  {errors.user_id.message}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -116,10 +146,9 @@ const LoginForm = () => {
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={Boolean(errors.password)}
                   className="h-11 rounded-full pl-10 pr-11"
-                  required
+                  {...register("password")}
                 />
                 <Button
                   type="button"
@@ -136,6 +165,11 @@ const LoginForm = () => {
                   )}
                 </Button>
               </div>
+              {errors.password && (
+                <p role="alert" className="px-1 text-xs text-destructive">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-2 pt-0.5">
@@ -155,6 +189,7 @@ const LoginForm = () => {
 
             <Button
               type="submit"
+              disabled={isSubmitting}
               className="h-11 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-md shadow-primary/20"
             >
               <span>Sign In to Workspace</span>
