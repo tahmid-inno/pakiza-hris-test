@@ -1,5 +1,9 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { AuthState, SetCredentialsPayload } from "@/types/auth";
+import type {
+  AuthState,
+  SetCredentialsPayload,
+  SetWorkspacePayload,
+} from "@/types/auth";
 
 const initialState: AuthState = {
   user: null,
@@ -7,6 +11,8 @@ const initialState: AuthState = {
   refreshToken: null,
   areas: [],
   companies: [],
+  selectedCompany: null,
+  selectedArea: null,
   isAuthenticated: false,
 };
 
@@ -20,7 +26,14 @@ const authSlice = createSlice({
       state.refreshToken = action.payload.refreshToken ?? null;
       state.areas = action.payload.areas ?? [];
       state.companies = action.payload.companies ?? [];
+      state.selectedCompany = null;
+      state.selectedArea = null;
       state.isAuthenticated = true;
+    },
+
+    setWorkspace: (state, action: PayloadAction<SetWorkspacePayload>) => {
+      state.selectedCompany = action.payload.company;
+      state.selectedArea = action.payload.area;
     },
 
     logout: (state) => {
@@ -29,11 +42,13 @@ const authSlice = createSlice({
       state.refreshToken = null;
       state.areas = [];
       state.companies = [];
+      state.selectedCompany = null;
+      state.selectedArea = null;
       state.isAuthenticated = false;
     },
   },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, setWorkspace, logout } = authSlice.actions;
 
 export default authSlice.reducer;

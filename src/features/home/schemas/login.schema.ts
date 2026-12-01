@@ -12,3 +12,10 @@ export const loginSchema = z.object({
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
+
+export const workspaceSchema = z.object({
+  company_id: z.string().min(1, "Please select a company"),
+  area_id: z.string().min(1, "Please select a section"),
+});
+
+export type WorkspaceFormValues = z.infer<typeof workspaceSchema>;

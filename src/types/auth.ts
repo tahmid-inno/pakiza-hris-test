@@ -40,6 +40,8 @@ export interface AuthState {
   refreshToken: string | null;
   areas: AuthArea[];
   companies: AuthCompany[];
+  selectedCompany: AuthCompany | null;
+  selectedArea: AuthArea | null;
   isAuthenticated: boolean;
 }
 
@@ -49,4 +51,9 @@ export interface SetCredentialsPayload {
   refreshToken?: string | null;
   areas?: AuthArea[];
   companies?: AuthCompany[];
+}
+
+export interface SetWorkspacePayload {
+  company: AuthCompany;
+  area: AuthArea;
 }
