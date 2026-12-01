@@ -17,7 +17,7 @@
     "cn": "^0.4.0",
     "js-cookie": "^3.0.8",
     "lucide-react": "^1.40.0",
-    "next": "16.3.4",
+    "next": "^16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",

@@ -1,7 +1,13 @@
 import { ReactNode } from "react";
+import Navbar from "@/components/layouts/navbar";
 
-const RootLayout = ({ children }: { children: ReactNode }) => {
-  return <>{children}</>;
+const MainLayout = ({ children }: { children: ReactNode }) => {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <div className="flex-1">{children}</div>
+    </div>
+  );
 };
 
-export default RootLayout;
+export default MainLayout;

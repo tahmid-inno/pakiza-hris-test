@@ -82,9 +82,9 @@ export interface SiteInfo {
 
 export const siteInfo: SiteInfo = {
   // Core
-  name: "Next.js",
-  shortName: "NextPWA",
-  title: "Next.js – The React Framework for the Web",
+  name: "Pakiza HRIS",
+  shortName: "Pakiza HRIS",
+  title: "Pakiza HRIS",
   description:
     "Next.js is a React framework for building fast, scalable, and modern web applications.",
   url: "https://nextjs.org",

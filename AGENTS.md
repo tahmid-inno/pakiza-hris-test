@@ -65,7 +65,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── app-sidebar.tsx     # Application sidebar (sidebar-07) with brand logo and navigation
 │   │   ├── theme-provider.tsx  # Next-themes ThemeProvider wrapper (shadcn standard)
 │   │   ├── theme-toggle.tsx    # Re-export of ThemeToggle / ModeToggle
-│   │   ├── layouts/            # Reusable header, footer, sidebar layouts
+│   │   ├── layouts/            # Reusable header, footer, sidebar layouts (navbar.tsx, dashboard-breadcrumb.tsx)
 │   │   ├── pwa/                # PWA UI components (InstallAppPrompt, InstallPrompt, NotificationPrompt, PushNotificationManager)
 │   │   ├── shared/             # General shared components (ConfirmModal, PaginationWithParams, SearchWithDebounce, ThemeToggle)
 │   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA: alert-dialog, avatar, breadcrumb, button, collapsible, dropdown-menu, input, separator, sheet, sidebar, skeleton, tabs, tooltip)
