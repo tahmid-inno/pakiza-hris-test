@@ -1,8 +1,10 @@
-const HERO_STATS = [
+import type { HeroStat } from "../../types/hero.types";
+
+const HERO_STATS: readonly HeroStat[] = [
   { value: "4,500+", label: "Employees" },
   { value: "98%", label: "Uptime" },
   { value: "12", label: "Countries" },
-] as const;
+];
 
 const HeroStats = () => {
   return (

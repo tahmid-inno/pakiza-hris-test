@@ -110,6 +110,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── index.ts            # Store factory makeStore() configuration
 │   │   └── provider.tsx        # Client ReduxProvider using useRef to avoid SSR hydration leaks
 │   ├── types/                  # Global shared TypeScript interfaces
+│   │   ├── auth.ts             # Global authentication user & Redux auth state types
 │   │   └── common.ts           # Unified API response structures (TResponse, T_ApiResponse, TMeta, TError)
 │   └── utils/                  # Global helper functions
 │       └── removeEmptyFields.ts # Utility to sanitize filter/search query objects
@@ -134,6 +135,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 - **No `pages/` Directory Inside Features:**
   - Route files (`src/app/**/page.tsx`) remain lean and import the feature's root component directly from `@/features/<feature-name>/components` (e.g., `import Home from "@/features/home/components";`).
 - **Do not bloat `src/components/`:** Only truly generic, domain-agnostic UI elements belong in `src/components/ui/` or `src/components/shared/`.
+- **Dedicated Type Folders:** Always place feature-specific interfaces/types in `src/features/<feature-name>/types/` split file-wise by domain/section (e.g., `login.types.ts`, `hero.types.ts`) and import directly from those files (no `types/index.ts` barrel), and place cross-feature/global types in `src/types/`, rather than defining domain/API types inline inside `api/`, `components/`, `schemas/`, or `store/slices/`.
 
 ### 3.2 Dual Data-Fetching Strategy
 

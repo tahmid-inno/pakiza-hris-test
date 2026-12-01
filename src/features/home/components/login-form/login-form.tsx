@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Cookies from "js-cookie";
 import {
   ArrowRight,
   Eye,
   EyeOff,
   Fingerprint,
+  Loader2,
   Lock,
   User,
 } from "lucide-react";
@@ -26,22 +29,28 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { FormFieldWrapper } from "@/components/shared/FormError";
+import { FormError, FormFieldWrapper } from "@/components/shared/FormError";
 import { siteInfo } from "@/config/site";
-import {
-  loginSchema,
-  type LoginFormValues,
-} from "@/features/home/schemas/login.schema";
+import { loginUser } from "@/features/home/api/home.api";
+import { extractAuthCredentials } from "@/features/home/utils/auth.utils";
+import { loginSchema } from "@/features/home/schemas/login.schema";
+import type {
+  LoginFormProps,
+  LoginFormValues,
+} from "@/features/home/types/login.types";
+import { ApiClientError } from "@/lib/api/axios";
+import { useAppDispatch } from "@/store/hooks";
+import { setCredentials } from "@/store/slices/auth.slice";
 
 const SECURITY_STANDARDS = ["AES-256", "SOC 2", "GDPR"] as const;
 
-interface LoginFormProps {
-  onSubmit?: (values: LoginFormValues) => Promise<void> | void;
-}
-
 const LoginForm = ({ onSubmit }: LoginFormProps) => {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+
   const [rememberMe, setRememberMe] = React.useState(true);
   const [showPassword, setShowPassword] = React.useState(false);
+  const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
     register,
@@ -56,8 +65,44 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
   });
 
   const handleFormSubmit = async (values: LoginFormValues) => {
-    console.log(values)
-    await onSubmit?.(values);
+    setServerError(null);
+
+    try {
+      const response = await loginUser(values);
+      const { accessToken, refreshToken, areas, companies, user } =
+        extractAuthCredentials(response);
+
+      const cookieOptions = {
+        ...(rememberMe ? { expires: 7 } : {}),
+        sameSite: "lax" as const,
+        secure: window.location.protocol === "https:",
+      };
+
+      Cookies.set("accessToken", accessToken, cookieOptions);
+      if (refreshToken) {
+        Cookies.set("refreshToken", refreshToken, cookieOptions);
+      }
+
+      dispatch(
+        setCredentials({
+          user,
+          accessToken,
+          refreshToken,
+          areas,
+          companies,
+        })
+      );
+      await onSubmit?.(values);
+
+      router.push(user.redirect_url || "/dashboard");
+      router.refresh();
+    } catch (error) {
+      if (error instanceof ApiClientError || error instanceof Error) {
+        setServerError(error.message);
+      } else {
+        setServerError("Unable to sign in. Please try again.");
+      }
+    }
   };
 
   return (
@@ -178,13 +223,24 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
               </Label>
             </div>
 
+            <FormError error={serverError} />
+
             <Button
               type="submit"
               disabled={isSubmitting}
               className="h-11 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-md shadow-primary/20"
             >
-              <span>Sign In to Workspace</span>
-              <ArrowRight className="size-4" />
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Signing In...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign In to Workspace</span>
+                  <ArrowRight className="size-4" />
+                </>
+              )}
             </Button>
           </form>
 
