@@ -33,11 +33,11 @@ import { FormError, FormFieldWrapper } from "@/components/shared/FormError";
 import { siteInfo } from "@/config/site";
 import { loginUser } from "@/features/home/api/home.api";
 import { extractAuthCredentials } from "@/features/home/utils/auth.utils";
-import { loginSchema } from "@/features/home/schemas/login.schema";
-import type {
-  LoginFormProps,
-  LoginFormValues,
-} from "@/features/home/types/login.types";
+import {
+  loginSchema,
+  type LoginFormValues,
+} from "@/features/home/schemas/login.schema";
+import type { LoginFormProps } from "@/features/home/types/login.types";
 import { ApiClientError } from "@/lib/api/axios";
 import { useAppDispatch } from "@/store/hooks";
 import { setCredentials } from "@/store/slices/auth.slice";

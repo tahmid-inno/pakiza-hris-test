@@ -1,8 +1,5 @@
-import { z } from "zod";
 import type { AuthArea, AuthCompany, AuthUser } from "@/types/auth";
-import type { loginSchema } from "../schemas/login.schema";
-
-export type LoginFormValues = z.infer<typeof loginSchema>;
+import type { LoginFormValues } from "../schemas/login.schema";
 
 export interface LoginFormProps {
   onSubmit?: (values: LoginFormValues) => Promise<void> | void;
