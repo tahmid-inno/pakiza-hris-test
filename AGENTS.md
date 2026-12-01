@@ -68,7 +68,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── layouts/            # Reusable header, footer, sidebar layouts (navbar.tsx, dashboard-breadcrumb.tsx)
 │   │   ├── pwa/                # PWA UI components (InstallAppPrompt, InstallPrompt, NotificationPrompt, PushNotificationManager)
 │   │   ├── shared/             # General shared components (ConfirmModal, PaginationWithParams, SearchWithDebounce, ThemeToggle)
-│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA: alert-dialog, avatar, breadcrumb, button, collapsible, dropdown-menu, input, separator, sheet, sidebar, skeleton, tabs, tooltip)
+│   │   └── ui/                 # Atomic design UI primitives (@base-ui/react with CVA: alert-dialog, avatar, badge, breadcrumb, button, card, checkbox, collapsible, dropdown-menu, input, label, separator, sheet, sidebar, skeleton, tabs, tooltip)
 │   ├── config/                 # Centralized configuration modules
 │   │   ├── navigation.ts       # Application navigation menus and route links
 │   │   └── site.ts             # Central source of truth for metadata, SEO, branding, PWA config

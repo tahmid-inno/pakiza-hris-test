@@ -1,5 +1,202 @@
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  Lock,
+  User,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { siteInfo } from "@/config/site";
+
+const SECURITY_STANDARDS = ["AES-256", "SOC 2", "GDPR"] as const;
+
 const LoginForm = () => {
-  return <div>LoginForm</div>;
+  const [userId, setUserId] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [rememberMe, setRememberMe] = React.useState(true);
+  const [showPassword, setShowPassword] = React.useState(false);
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+  };
+
+  return (
+    <div className="w-full max-w-md rounded-3xl bg-linear-to-b from-primary/45 via-primary/25 to-primary/45 p-px shadow-xl shadow-primary/5">
+      <Card className="gap-5 rounded-[calc(1.5rem-1px)] bg-card py-7 ring-0 sm:py-8">
+        <CardHeader className="items-center justify-items-center gap-2 text-center">
+          <div className="flex size-16 items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-background p-2.5 shadow-sm">
+            <Image
+              src={siteInfo.logo}
+              alt={siteInfo.name}
+              width={40}
+              height={40}
+              className="size-full object-contain"
+              priority
+            />
+          </div>
+
+          <Badge
+            variant="secondary"
+            className="mt-2 gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-primary"
+          >
+            <Fingerprint className="size-3" />
+            <span>Secure Gateway</span>
+          </Badge>
+
+          <CardTitle className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+            Welcome back
+          </CardTitle>
+          <CardDescription className="text-xs text-muted-foreground sm:text-sm">
+            Enter your credentials to access your workspace
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="gap-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label
+                htmlFor="user-id"
+                className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                User ID
+              </Label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="user-id"
+                  type="text"
+                  placeholder="Enter your user ID"
+                  autoComplete="username"
+                  value={userId}
+                  onChange={(e) => setUserId(e.target.value)}
+                  className="h-11 rounded-full pl-10 pr-4"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label
+                  htmlFor="password"
+                  className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+                >
+                  Password
+                </Label>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  className="h-auto cursor-pointer p-0 text-xs font-medium text-primary"
+                >
+                  Forgot?
+                </Button>
+              </div>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="h-11 rounded-full pl-10 pr-11"
+                  required
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-4" />
+                  ) : (
+                    <Eye className="size-4" />
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-0.5">
+              <Checkbox
+                id="remember-me"
+                checked={rememberMe}
+                onCheckedChange={(checked) => setRememberMe(Boolean(checked))}
+                className="cursor-pointer rounded-full"
+              />
+              <Label
+                htmlFor="remember-me"
+                className="cursor-pointer text-xs font-normal text-muted-foreground"
+              >
+                Remember me
+              </Label>
+            </div>
+
+            <Button
+              type="submit"
+              className="h-11 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-md shadow-primary/20"
+            >
+              <span>Sign In to Workspace</span>
+              <ArrowRight className="size-4" />
+            </Button>
+          </form>
+
+          <div className="relative flex items-center gap-3 py-1">
+            <Separator className="flex-1" />
+            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              OR
+            </span>
+            <Separator className="flex-1" />
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full cursor-pointer rounded-xl text-sm font-medium"
+          >
+            <Fingerprint className="size-4 text-primary" />
+            <span>Login with Fingerprint</span>
+          </Button>
+        </CardContent>
+
+        <CardFooter className="justify-center border-t border-border/60 pt-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            {SECURITY_STANDARDS.map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wider text-muted-foreground"
+              >
+                <span className="size-1.5 rounded-full bg-primary/60" />
+                {item}
+              </span>
+            ))}
+          </div>
+        </CardFooter>
+      </Card>
+    </div>
+  );
 };
 
 export default LoginForm;
