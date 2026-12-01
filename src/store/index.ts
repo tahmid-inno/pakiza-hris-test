@@ -1,45 +1,18 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 
-import { persistReducer } from "redux-persist";
-
-import storage from "redux-persist/lib/storage";
-
 import authReducer from "./slices/auth.slice";
 import { baseApi } from "./base-api";
 
 const rootReducer = combineReducers({
   auth: authReducer,
-
   [baseApi.reducerPath]: baseApi.reducer,
 });
 
-const persistConfig = {
-  key: "root",
-
-  storage,
-
-  whitelist: ["auth"],
-};
-
-const persistedReducer = persistReducer(persistConfig, rootReducer);
-
 export const makeStore = () => {
   const store = configureStore({
-    reducer: persistedReducer,
-
+    reducer: rootReducer,
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware({
-        serializableCheck: {
-          ignoredActions: [
-            "persist/PERSIST",
-            "persist/REHYDRATE",
-            "persist/REGISTER",
-            "persist/FLUSH",
-            "persist/PAUSE",
-            "persist/PURGE",
-          ],
-        },
-      }).concat(baseApi.middleware),
+      getDefaultMiddleware().concat(baseApi.middleware),
   });
 
   return store;

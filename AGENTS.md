@@ -23,7 +23,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`), OKLCH Color Space, `tw-animate-css`
 - **UI Component Primitives:** shadcn / `@base-ui/react` (Base UI instead of legacy Radix primitives)
 - **Icons:** `lucide-react`
-- **State Management:** Redux Toolkit 2.x + Redux Persist (SSR/Next.js hydration safe) + RTK Query
+- **State Management:** Redux Toolkit 2.x + RTK Query
 - **Theming & Dark Mode:** `next-themes` (Light, Dark, and System modes with SSR hydration safety)
 - **PWA & Offline:** Native Progressive Web App with custom Service Worker, VAPID Web Push notifications (`web-push`), dynamic Web Manifest, and Add-to-Home-Screen prompt
 
@@ -92,6 +92,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   ├── hooks/                  # Global, shared React custom hooks
 │   ├── lib/                    # Reusable library configurations & utilities
 │   │   ├── api/
+│   │   │   ├── axios.ts        # Shared Axios instance, auth/error interceptors, and typed apiClient helper
 │   │   │   └── fetch.ts        # Type-safe native fetch wrapper (apiFetch) for Server Components
 │   │   ├── constants/          # Application-wide constants
 │   │   ├── validations/        # Global validation schemas
@@ -105,7 +106,7 @@ The project follows a **Feature-Sliced / Modular Architecture** combined with Ne
 │   │   ├── slices/             # Redux slices (auth.slice.ts, etc.)
 │   │   ├── base-api.ts         # RTK Query root api configuration with token injection & tag types
 │   │   ├── hooks.ts            # Typed Redux hooks (useAppDispatch, useAppSelector)
-│   │   ├── index.ts            # Store factory makeStore() and Redux Persist configuration
+│   │   ├── index.ts            # Store factory makeStore() configuration
 │   │   └── provider.tsx        # Client ReduxProvider using useRef to avoid SSR hydration leaks
 │   ├── types/                  # Global shared TypeScript interfaces
 │   │   └── common.ts           # Unified API response structures (TResponse, T_ApiResponse, TMeta, TError)
@@ -146,12 +147,11 @@ This project adopts a clear separation between **Server-Side** and **Client-Side
    - Automatically handles caching, optimistic updates, and cache invalidation via `tagTypes` (`"Auth"`, `"User"`, `"Product"`, `"Order"`).
    - Automatically attaches the `Authorization: Bearer <token>` header from `RootState.auth.accessToken`.
 
-### 3.3 State Management (Redux Toolkit & Redux Persist)
+### 3.3 State Management (Redux Toolkit)
 
 - **SSR-Friendly Store Factory:** The Redux store is created via `makeStore()` in `@/store/index.ts`.
-- **No Global Singleton in Client Components:** In `@/store/provider.tsx`, the store and persistor are instantiated using React `useRef` to prevent cross-request pollution during SSR.
+- **No Global Singleton in Client Components:** In `@/store/provider.tsx`, the store is instantiated using React `useRef` to prevent cross-request pollution during SSR.
 - **Typed Hooks:** Always use `useAppDispatch()` and `useAppSelector()` from `@/store/hooks.ts` instead of raw `useDispatch` and `useSelector`.
-- **Slice Persistence:** Only whitelist essential state (e.g., `auth`) in `persistConfig` to avoid stale local storage data.
 
 ### 3.4 Standardized API Types & Error Handling
 
