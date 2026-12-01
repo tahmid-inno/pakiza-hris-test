@@ -26,6 +26,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { FormFieldWrapper } from "@/components/shared/FormError";
 import { siteInfo } from "@/config/site";
 import {
   loginSchema,
@@ -96,7 +97,7 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
             noValidate
             className="space-y-4"
           >
-            <div className="space-y-2">
+            <FormFieldWrapper error={errors.user_id}>
               <Label
                 htmlFor="user-id"
                 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
@@ -115,14 +116,9 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
                   {...register("user_id")}
                 />
               </div>
-              {errors.user_id && (
-                <p role="alert" className="px-1 text-xs text-destructive">
-                  {errors.user_id.message}
-                </p>
-              )}
-            </div>
+            </FormFieldWrapper>
 
-            <div className="space-y-2">
+            <FormFieldWrapper error={errors.password}>
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="password"
@@ -165,12 +161,7 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
                   )}
                 </Button>
               </div>
-              {errors.password && (
-                <p role="alert" className="px-1 text-xs text-destructive">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
+            </FormFieldWrapper>
 
             <div className="flex items-center gap-2 pt-0.5">
               <Checkbox
