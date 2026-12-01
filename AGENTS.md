@@ -24,6 +24,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **UI Component Primitives:** shadcn / `@base-ui/react` (Base UI instead of legacy Radix primitives)
 - **Icons:** `lucide-react`
 - **State Management:** Redux Toolkit 2.x + RTK Query
+- **Forms & Validation:** `react-hook-form`, `zod`, `@hookform/resolvers`
 - **Theming & Dark Mode:** `next-themes` (Light, Dark, and System modes with SSR hydration safety)
 - **PWA & Offline:** Native Progressive Web App with custom Service Worker, VAPID Web Push notifications (`web-push`), dynamic Web Manifest, and Add-to-Home-Screen prompt
 
