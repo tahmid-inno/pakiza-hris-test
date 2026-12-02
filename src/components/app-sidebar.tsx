@@ -24,6 +24,7 @@ import {
   BookOpenIcon,
   Settings2Icon,
   PieChartIcon,
+  Server,
 } from "lucide-react";
 
 // Navigation data showcasing both direct links and dropdown menus
@@ -38,6 +39,11 @@ const data = {
       title: "Overview",
       url: "/dashboard",
       icon: <LayoutDashboardIcon />,
+    },
+    {
+      title: "SSR",
+      url: "/dashboard/ssr",
+      icon: <Server />,
     },
     {
       title: "Analytics",
