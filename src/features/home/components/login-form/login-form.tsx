@@ -20,7 +20,7 @@ import type { AuthArea, AuthCompany } from "@/types/auth";
 import CredentialsForm from "./credentials-form";
 import WorkspaceForm from "./workspace-form";
 
-const LoginForm = ({ onSubmit }: LoginFormProps) => {
+const LoginForm = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [session, setSession] = React.useState<AuthSessionPayload | null>(null);
@@ -35,11 +35,6 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
         companies: authSession.companies,
       })
     );
-
-    await onSubmit?.({
-      user_id: authSession.user.user_id_system || authSession.user.user_id,
-      password: "",
-    });
 
     setSession(authSession);
   };
@@ -87,7 +82,6 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
     router.push(session.user.redirect_url || "/dashboard");
     router.refresh();
   };
-
   return (
     <div className="w-full max-w-md rounded-3xl bg-linear-to-b from-primary/45 via-primary/25 to-primary/45 p-px shadow-xl shadow-primary/5">
       <Card className="gap-5 rounded-[calc(1.5rem-1px)] bg-card py-7 ring-0 sm:py-8">
