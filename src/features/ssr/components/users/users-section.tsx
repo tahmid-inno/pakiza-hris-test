@@ -16,11 +16,11 @@ const UsersSection = async () => {
             Server-side fetched directory
           </p>
         </div>
-        <Badge variant="secondary">{users.length} users</Badge>
+        <Badge variant="secondary">{users?.length} users</Badge>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {users.map((user) => (
+        {users?.map((user) => (
           <UserCard key={user.id} user={user} />
         ))}
       </div>

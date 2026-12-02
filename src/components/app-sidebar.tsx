@@ -25,6 +25,7 @@ import {
   Settings2Icon,
   PieChartIcon,
   Server,
+  Table2,
 } from "lucide-react";
 
 // Navigation data showcasing both direct links and dropdown menus
@@ -44,6 +45,11 @@ const data = {
       title: "SSR",
       url: "/dashboard/ssr",
       icon: <Server />,
+    },
+    {
+      title: "Tanstack Virtual",
+      url: "/dashboard/tanstack-virtual",
+      icon: <Table2 />,
     },
     {
       title: "Analytics",

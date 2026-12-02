@@ -73,17 +73,17 @@ const WorkspaceForm = ({
 
   const selectedCompany = React.useMemo(
     () => companies.find((company) => company.id === selectedCompanyId) ?? null,
-    [companies, selectedCompanyId]
+    [companies, selectedCompanyId],
   );
 
   const companyAreas = React.useMemo(
     () => areas.filter((area) => area.company_id === selectedCompanyId),
-    [areas, selectedCompanyId]
+    [areas, selectedCompanyId],
   );
 
   const selectedArea = React.useMemo(
     () => companyAreas.find((area) => area.id === selectedAreaId) ?? null,
-    [companyAreas, selectedAreaId]
+    [companyAreas, selectedAreaId],
   );
 
   const filteredCompanies = React.useMemo(() => {
@@ -92,7 +92,7 @@ const WorkspaceForm = ({
     return companies.filter(
       (company) =>
         company.company_name.toLowerCase().includes(q) ||
-        company.company_code.toLowerCase().includes(q)
+        company.company_code.toLowerCase().includes(q),
     );
   }, [companies, companyQuery]);
 
@@ -102,7 +102,7 @@ const WorkspaceForm = ({
     return companyAreas.filter(
       (area) =>
         area.area_name.toLowerCase().includes(q) ||
-        area.area_code.toLowerCase().includes(q)
+        area.area_code.toLowerCase().includes(q),
     );
   }, [companyAreas, sectionQuery]);
 
@@ -181,7 +181,7 @@ const WorkspaceForm = ({
               }}
               className={cn(
                 "h-auto w-full cursor-pointer justify-between rounded-2xl border-border/80 bg-background px-3.5 py-2.5 text-left hover:bg-muted/40",
-                isCompanyOpen && "border-primary ring-3 ring-primary/15"
+                isCompanyOpen && "border-primary ring-3 ring-primary/15",
               )}
             >
               {selectedCompany ? (
@@ -208,7 +208,7 @@ const WorkspaceForm = ({
               <ChevronDown
                 className={cn(
                   "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
-                  isCompanyOpen && "rotate-180"
+                  isCompanyOpen && "rotate-180",
                 )}
               />
             </Button>
@@ -237,7 +237,7 @@ const WorkspaceForm = ({
                           onClick={() => handleSelectCompany(company.id)}
                           className={cn(
                             "h-auto w-full cursor-pointer justify-between rounded-xl px-2.5 py-2 text-left",
-                            isSelected && "bg-primary/10 hover:bg-primary/15"
+                            isSelected && "bg-primary/10 hover:bg-primary/15",
                           )}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -287,7 +287,7 @@ const WorkspaceForm = ({
               }}
               className={cn(
                 "h-auto w-full cursor-pointer justify-between rounded-2xl border-border/80 bg-background px-3.5 py-2.5 text-left hover:bg-muted/40",
-                isSectionOpen && "border-primary ring-3 ring-primary/15"
+                isSectionOpen && "border-primary ring-3 ring-primary/15",
               )}
             >
               {selectedArea ? (
@@ -314,7 +314,7 @@ const WorkspaceForm = ({
               <ChevronDown
                 className={cn(
                   "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
-                  isSectionOpen && "rotate-180"
+                  isSectionOpen && "rotate-180",
                 )}
               />
             </Button>
@@ -343,7 +343,7 @@ const WorkspaceForm = ({
                           onClick={() => handleSelectArea(area.id)}
                           className={cn(
                             "h-auto w-full cursor-pointer justify-between rounded-xl px-2.5 py-2 text-left",
-                            isSelected && "bg-primary/10 hover:bg-primary/15"
+                            isSelected && "bg-primary/10 hover:bg-primary/15",
                           )}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -352,7 +352,7 @@ const WorkspaceForm = ({
                                 "flex size-9 shrink-0 items-center justify-center rounded-xl text-primary-foreground shadow-xs",
                                 index % 2 === 0
                                   ? "bg-primary"
-                                  : "bg-primary/85"
+                                  : "bg-primary/85",
                               )}
                             >
                               {index % 2 === 0 ? (
