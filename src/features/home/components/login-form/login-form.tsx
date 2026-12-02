@@ -4,10 +4,12 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { Card } from "@/components/ui/card";
+import { loginToArea } from "@/features/home/api/home.api";
 import type {
   AuthSessionPayload,
   LoginFormProps,
 } from "@/features/home/types/login.types";
+import { extractAreaAuthCredentials } from "@/features/home/utils/auth.utils";
 import { useAppDispatch } from "@/store/hooks";
 import {
   logout,
@@ -49,8 +51,18 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
     setSession(null);
   };
 
-  const handleLaunchWorkspace = (company: AuthCompany, area: AuthArea) => {
+  const handleLaunchWorkspace = async (
+    company: AuthCompany,
+    area: AuthArea
+  ) => {
     if (!session) return;
+
+    const response = await loginToArea({
+      area_id: area.id,
+      company_id: company.id,
+    });
+    const { accessToken, refreshToken, compliance } =
+      extractAreaAuthCredentials(response);
 
     const cookieOptions = {
       ...(session.rememberMe ? { expires: 7 } : {}),
@@ -58,12 +70,20 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
       secure: window.location.protocol === "https:",
     };
 
-    Cookies.set("accessToken", session.accessToken, cookieOptions);
-    if (session.refreshToken) {
-      Cookies.set("refreshToken", session.refreshToken, cookieOptions);
+    Cookies.set("accessToken", accessToken, cookieOptions);
+    if (refreshToken) {
+      Cookies.set("refreshToken", refreshToken, cookieOptions);
     }
 
-    dispatch(setWorkspace({ company, area }));
+    dispatch(
+      setWorkspace({
+        company,
+        area,
+        accessToken,
+        refreshToken,
+        compliance,
+      })
+    );
     router.push(session.user.redirect_url || "/dashboard");
     router.refresh();
   };

@@ -56,4 +56,7 @@ export interface SetCredentialsPayload {
 export interface SetWorkspacePayload {
   company: AuthCompany;
   area: AuthArea;
+  accessToken?: string;
+  refreshToken?: string;
+  compliance?: boolean;
 }

@@ -34,6 +34,23 @@ const authSlice = createSlice({
     setWorkspace: (state, action: PayloadAction<SetWorkspacePayload>) => {
       state.selectedCompany = action.payload.company;
       state.selectedArea = action.payload.area;
+
+      if (action.payload.accessToken) {
+        state.accessToken = action.payload.accessToken;
+      }
+      if (action.payload.refreshToken) {
+        state.refreshToken = action.payload.refreshToken;
+      }
+      if (state.user) {
+        state.user = {
+          ...state.user,
+          company_id: action.payload.company.id,
+          area_id: action.payload.area.id,
+          area: action.payload.area.area_name,
+          compliance:
+            action.payload.compliance ?? action.payload.company.compliance,
+        };
+      }
     },
 
     logout: (state) => {

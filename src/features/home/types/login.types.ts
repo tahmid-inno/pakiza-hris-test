@@ -21,6 +21,28 @@ export interface LoginApiResponse {
   timestamp: string;
 }
 
+export interface AreaLoginPayload {
+  area_id: string;
+  company_id: string;
+}
+
+export interface AreaLoginResponseData {
+  access_token: string;
+  area_id: string;
+  area_name: string;
+  company_id: string;
+  compliance: boolean;
+  group_id: string;
+  refresh_token: string;
+}
+
+export interface AreaLoginApiResponse {
+  data: AreaLoginResponseData;
+  message: string;
+  status: number;
+  timestamp: string;
+}
+
 export interface AuthSessionPayload {
   accessToken: string;
   refreshToken: string;
@@ -43,5 +65,5 @@ export interface WorkspaceFormProps {
   areas: AuthArea[];
   defaultCompanyId?: string;
   onBack: () => void;
-  onLaunch: (company: AuthCompany, area: AuthArea) => void;
+  onLaunch: (company: AuthCompany, area: AuthArea) => Promise<void> | void;
 }

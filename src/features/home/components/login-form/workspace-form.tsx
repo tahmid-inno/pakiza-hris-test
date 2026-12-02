@@ -23,12 +23,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FormFieldWrapper } from "@/components/shared/FormError";
+import { FormError, FormFieldWrapper } from "@/components/shared/FormError";
 import {
   workspaceSchema,
   type WorkspaceFormValues,
 } from "@/features/home/schemas/login.schema";
 import type { WorkspaceFormProps } from "@/features/home/types/login.types";
+import { ApiClientError } from "@/lib/api/axios";
 import { cn } from "@/lib/utils";
 
 const WorkspaceForm = ({
@@ -52,6 +53,7 @@ const WorkspaceForm = ({
   const [isSectionOpen, setIsSectionOpen] = React.useState(true);
   const [companyQuery, setCompanyQuery] = React.useState("");
   const [sectionQuery, setSectionQuery] = React.useState("");
+  const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
     control,
@@ -119,9 +121,19 @@ const WorkspaceForm = ({
     setIsSectionOpen(false);
   };
 
-  const handleFormSubmit = () => {
+  const handleFormSubmit = async () => {
     if (!selectedCompany || !selectedArea) return;
-    onLaunch(selectedCompany, selectedArea);
+    setServerError(null);
+
+    try {
+      await onLaunch(selectedCompany, selectedArea);
+    } catch (error) {
+      if (error instanceof ApiClientError || error instanceof Error) {
+        setServerError(error.message);
+      } else {
+        setServerError("Unable to launch workspace. Please try again.");
+      }
+    }
   };
 
   return (
@@ -373,6 +385,8 @@ const WorkspaceForm = ({
               </div>
             )}
           </FormFieldWrapper>
+
+          <FormError error={serverError} />
 
           <Button
             type="submit"
