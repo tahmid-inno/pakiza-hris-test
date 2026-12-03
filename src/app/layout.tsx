@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { ReduxProvider } from "@/store/provider";
 import { siteInfo } from "@/config/site";
 import { ThemeProvider } from "@/components/theme-provider";
+import { QueryProvider } from "@/components/query-provider";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
 
@@ -131,9 +132,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           disableTransitionOnChange
         >
           <ReduxProvider>
-            <NotificationPrompt />
-            <InstallAppPrompt />
-            {children}
+            <QueryProvider>
+              <NotificationPrompt />
+              <InstallAppPrompt />
+              {children}
+            </QueryProvider>
           </ReduxProvider>
         </ThemeProvider>
       </body>

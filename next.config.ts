@@ -2,6 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.10.13.21"],
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "dummyjson.com",
+        port: "",
+        pathname: "**",
+      },
+    ],
+  },
   async headers() {
     return [
       {
