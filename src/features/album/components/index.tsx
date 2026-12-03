@@ -89,7 +89,7 @@ const Album = () => {
                     src={user.image}
                     alt={user.firstName}
                     fill
-                    className="h-12 w-12 rounded-full"
+                    className="h-12 w-12 object-cover rounded-full"
                   />
                 </div>
 

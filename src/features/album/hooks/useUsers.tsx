@@ -7,7 +7,7 @@ const useUsers = () => {
   return useInfiniteQuery({
     queryKey: ["users"],
 
-    queryFn: ({ pageParam }) => getUsers(pageParam, 30),
+    queryFn: ({ pageParam }) => getUsers(pageParam, 5),
 
     initialPageParam: 0,
 
